@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import request from 'supertest'
 import { createApp, shareTitle } from './app'
@@ -168,4 +171,60 @@ describe('공유 링크 /c', () => {
     expect(r.headers.location).toBe('/?err=link')
   })
   it('비교 제목', () => expect(shareTitle(new URLSearchParams('m=live&p=POI068,POI007&s=17&e=19'))).toBe('널널 · 성수카페거리 vs 홍대 관광특구 17~19시'))
+})
+
+describe('공개 서버: 정적 파일과 숨김 경로', () => {
+  // web/dist 흉내: index.html, assets/app.js, 그리고 일부러 넣은 숨김 파일. dist 바깥에는 비밀 파일
+  const root = mkdtempSync(join(tmpdir(), 'neolneol-dist-'))
+  const dist = join(root, 'dist')
+  mkdirSync(join(dist, 'assets'), { recursive: true })
+  writeFileSync(join(dist, 'index.html'), '<!doctype html><html><head><title>널널</title></head><body><div id="root">APP_SHELL</div></body></html>')
+  writeFileSync(join(dist, 'assets', 'app.js'), 'console.log("app")')
+  writeFileSync(join(dist, '.env'), 'SEOUL_API_KEY=LEAK_IN_DIST')
+  writeFileSync(join(dist, 'assets', '.secret'), 'LEAK_IN_ASSETS')
+  writeFileSync(join(root, 'secret.txt'), 'LEAK_OUTSIDE')
+  const app = () => {
+    const seoul = new SeoulClient({ key: '', fetchImpl: vi.fn() as unknown as typeof fetch })
+    return createApp({ data: new DataSources(seoul, () => NOW), interpreter: new Interpreter({ disabled: true }), seoul, webDist: dist })
+  }
+  const LEAKS = ['LEAK_IN_DIST', 'LEAK_IN_ASSETS', 'LEAK_OUTSIDE', 'SEOUL_API_KEY', 'APP_SHELL']
+
+  it('첫 화면·공유 링크·빌드 파일은 그대로 나온다', async () => {
+    const a = app()
+    const home = await request(a).get('/')
+    expect(home.status).toBe(200)
+    expect(home.text).toContain('APP_SHELL')
+    expect((await request(a).get('/?m=syn&q=x')).status).toBe(200)
+    expect((await request(a).head('/')).status).toBe(200)
+    const share = await request(a).get('/c?m=syn&p=POI101,POI093&s=17&e=19')
+    expect(share.status).toBe(200)
+    expect(share.text).toContain('og:title')
+    expect(share.text).toContain('APP_SHELL')
+    expect((await request(a).get('/c?m=syn&p=POI999&s=17&e=19')).headers.location).toBe('/?err=link')
+    const js = await request(a).get('/assets/app.js')
+    expect(js.status).toBe(200)
+    expect(js.text).toContain('console.log')
+    expect((await request(a).get('/api/health')).status).toBe(200)
+  })
+
+  it('스캐너가 찾는 경로·숨김 파일·dist 바깥은 404이고 내용이 새지 않는다', async () => {
+    const a = app()
+    const paths = [
+      '/.env', '/.env.local', '/.git/HEAD', '/.git/config', '/.ssh/id_rsa', '/.aws/credentials', '/backup.sql', '/secrets.json',
+      '/package.json', '/server/src/index.ts', '/etc/passwd', '/assets/.secret', '/assets/%2e%2e/%2e%2e/secret.txt',
+      '/%2e%2e/secret.txt', '/%2eenv', '/assets/../.env', '/wp-login.php', '/favicon.ico', '/random/page', '/index.php',
+    ]
+    for (const p of paths) {
+      const r = await request(a).get(p)
+      expect(r.status, p).toBe(404)
+      for (const leak of LEAKS) expect(r.text, `${p} → ${leak}`).not.toContain(leak)
+    }
+  })
+
+  it('없는 API 경로는 JSON 404', async () => {
+    const r = await request(app()).get('/api/does-not-exist')
+    expect(r.status).toBe(404)
+    expect(r.body.error.code).toBe('NOT_FOUND')
+    expect((await request(app()).post('/api/.env')).status).toBe(404)
+  })
 })

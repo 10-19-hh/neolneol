@@ -50,6 +50,22 @@ export interface SeoulClientOptions {
   now?: () => number
 }
 
+export type SeoulApiErrorKind = 'auth' | 'quota' | 'no_data' | 'server' | 'request'
+/**
+ * 서울시 API 자체 결과 코드(INFO-000 정상). XML `<CODE>INFO-100</CODE>` 와 JSON `"RESULT.CODE"` / `"CODE"` 둘 다 읽는다.
+ * 정상(INFO-000)이거나 코드가 없으면 null. 메시지 원문은 돌려주지 않는다(로그에 남기지 않기 위해).
+ */
+export function seoulApiError(text: string): { code: string; kind: SeoulApiErrorKind; reason: string } | null {
+  const m = /<CODE>\s*((?:INFO|ERROR)-\d{3})\s*<\/CODE>/.exec(text) ?? /"(?:RESULT\.)?CODE"\s*:\s*"((?:INFO|ERROR)-\d{3})"/.exec(text)
+  if (!m || m[1] === 'INFO-000') return null
+  const code = m[1]
+  if (code === 'INFO-100') return { code, kind: 'auth', reason: '서울시 인증키 오류(INFO-100)' }
+  if (code === 'INFO-200') return { code, kind: 'no_data', reason: '서울시에 해당 데이터가 없어요(INFO-200)' }
+  if (code === 'ERROR-337') return { code, kind: 'quota', reason: '서울시 호출 한도를 넘었어요(ERROR-337)' }
+  if (/^ERROR-[56]\d\d$/.test(code)) return { code, kind: 'server', reason: `서울시 서버 오류(${code})` }
+  return { code, kind: 'request', reason: `서울시 요청 오류(${code})` }
+}
+
 export class SeoulClient {
   private cache = new Map<string, { at: number; result: SeoulResult }>()
   private inflight = new Map<string, Promise<SeoulResult>>()
@@ -92,8 +108,24 @@ export class SeoulClient {
     const url = `http://openapi.seoul.go.kr:8088/${encodeURIComponent(this.opts.key!.trim())}/json/citydata_ppltn/1/5/${code}`
     try {
       const res = await this.fetchImpl(url, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' })
-      if (!res.ok) return { ok: false, code, reason: '서울시 응답 오류', fetchedAt }
-      const body = (await res.json()) as Record<string, unknown>
+      // 서울시 API는 인증키 오류 등을 HTTP 200 + XML(또는 JSON RESULT)로 돌려준다. HTTP 상태와 API 결과를 따로 본다
+      const text = await res.text()
+      const apiErr = seoulApiError(text)
+      if (apiErr) {
+        log.warn('seoul.api_error', { code, apiCode: apiErr.code, kind: apiErr.kind, http: res.status })
+        return { ok: false, code, reason: apiErr.reason, fetchedAt }
+      }
+      if (!res.ok) {
+        log.warn('seoul.http_error', { code, http: res.status })
+        return { ok: false, code, reason: '서울시 응답 오류', fetchedAt }
+      }
+      let body: Record<string, unknown>
+      try {
+        body = JSON.parse(text) as Record<string, unknown>
+      } catch {
+        log.warn('seoul.bad_body', { code, http: res.status, contentType: (res.headers.get('content-type') ?? '').split(';')[0] })
+        return { ok: false, code, reason: '서울시 응답 형식을 읽지 못했어요', fetchedAt }
+      }
       const raw = (body['SeoulRtd.citydata_ppltn'] as SeoulRow[] | undefined)?.[0]
       const row: SeoulRow | undefined = raw && {
         AREA_CD: raw.AREA_CD, AREA_NM: raw.AREA_NM, AREA_CONGEST_LVL: raw.AREA_CONGEST_LVL, PPLTN_TIME: raw.PPLTN_TIME,

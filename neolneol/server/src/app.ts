@@ -29,6 +29,13 @@ export function injectOg(html: string, title: string): string {
     .replace('</head>', `<meta property="og:title" content="${t}">\n<meta property="og:description" content="덜 붐비는 곳과 시간을 같은 표로 봐요.">\n<meta property="og:type" content="website">\n</head>`)
 }
 
+function decodePath(p: string) {
+  try { return decodeURIComponent(p) } catch { return p }
+}
+const notFound = (_req: express.Request, res: express.Response) => {
+  res.status(404).type('text/plain').set('Cache-Control', 'no-store').send('Not Found')
+}
+
 export function createApp(deps: { data: DataSources; interpreter: Interpreter; seoul: SeoulClient; webDist?: string }) {
   const app = express()
   app.disable('x-powered-by')
@@ -41,6 +48,8 @@ export function createApp(deps: { data: DataSources; interpreter: Interpreter; s
     res.on('finish', () => { if (req.path.startsWith('/api') || req.path === '/c') log.info('req', { m: req.method, p: req.path, s: res.statusCode, ms: Date.now() - t }) })
     next()
   })
+  // /.env, /.git/HEAD, /.ssh/... 같은 숨김 경로는 어디서도 처리하지 않는다
+  app.use((req, res, next) => (/(^|\/)\.[^/]/.test(decodePath(req.path)) ? notFound(req, res) : next()))
   app.use(express.json({ limit: '16kb' }))
   app.use('/api', apiRouter(deps))
 
@@ -56,8 +65,11 @@ export function createApp(deps: { data: DataSources; interpreter: Interpreter; s
   })
 
   if (dist && existsSync(dist)) {
-    app.use(express.static(dist, { index: false, maxAge: '1h' }))
-    app.get('*', (_req, res) => res.type('html').set('Cache-Control', 'no-cache').send(indexHtml()))
+    // web/dist 안의 빌드 결과만 내보낸다. 숨김 파일은 거부한다
+    app.use(express.static(dist, { index: false, maxAge: '1h', dotfiles: 'deny', redirect: false }))
+    // 화면은 / 하나뿐이다(공유 링크 /c 는 위에서 처리). 나머지 경로는 SPA로 돌리지 않고 404
+    app.get(['/', '/index.html'], (_req, res) => res.type('html').set('Cache-Control', 'no-cache').send(indexHtml()))
   }
+  app.use(notFound)
   return app
 }

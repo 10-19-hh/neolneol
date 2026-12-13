@@ -20,6 +20,7 @@ EC2 한 대에 Node 프로세스 하나와 Caddy(HTTPS)를 띄운다. S3·RDS·R
 | API | Bedrock Runtime **Converse** (AWS SDK v3 `@aws-sdk/client-bedrock-runtime`) |
 | 런타임 | Node.js 24 LTS, 앱 포트 3030(내부), Caddy, systemd |
 | 코드 | `https://github.com/10-19-hh/neolneol` `main` |
+| 배포 주소 | **https://32-200-116-162.sslip.io** (Let's Encrypt, 만료 2027-03-13, Caddy 자동 갱신) |
 
 **서버 리전이 미국이어도 서비스 대상은 서울이다.** 서울시 데이터, 장소, 혼잡도 전망, 하루 호출 상한의 날짜 경계는 모두 서버 시간대와 상관없이 서울 시각(UTC+9 고정 계산)을 쓴다. 테스트를 `TZ=America/New_York`, `UTC`, `Asia/Seoul`에서 각각 돌려 확인했다.
 
@@ -28,7 +29,7 @@ EC2 한 대에 Node 프로세스 하나와 Caddy(HTTPS)를 띄운다. S3·RDS·R
 | `neolneol.service` | systemd 유닛(Node 24로 바로 실행, pnpm·corepack 미사용, 보안 옵션) |
 | `install-caddy.sh` | Amazon Linux 2023용 Caddy 설치(공식 바이너리, SHA-512 확인, x86_64·ARM) + Caddyfile 도메인 치환 + 시작 |
 | `Caddyfile` | HTTPS, 리버스 프록시, 쿼리 문자열·Referer를 지운 접근 로그 |
-| `smoke.sh` | 배포 뒤 바깥에서 돌리는 점검 13항목 |
+| `smoke.sh` | 배포 뒤 바깥에서 돌리는 점검 15항목(숨김·민감 경로 404 포함) |
 | `iam-policy.reference.json` | **일반 AWS 계정용 참고 정책. 교육 계정에서는 쓰지 않는다** |
 
 ## 1. IAM과 Bedrock
@@ -69,16 +70,17 @@ id neolneol 2>/dev/null || sudo useradd -r -m -d /opt/neolneol -s /sbin/nologin 
 ### 2-4. 최신 코드
 ```bash
 if [ -d /opt/neolneol-src/.git ]; then sudo git -C /opt/neolneol-src pull --ff-only; else sudo git clone -b main https://github.com/10-19-hh/neolneol.git /opt/neolneol-src; fi
-git -C /opt/neolneol-src log -1 --oneline
+sudo git -C /opt/neolneol-src log -1 --oneline
 sudo rsync -a /opt/neolneol-src/neolneol/ /opt/neolneol/
 sudo chown -R neolneol:neolneol /opt/neolneol
 ```
 
 ### 2-5. 의존성 설치와 빌드
 ```bash
-# /opt/neolneol 은 서비스 사용자 전용(700)이라 cd 대신 -C 로 위치를 준다
-sudo -H -u neolneol env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm -C /opt/neolneol install --frozen-lockfile
-sudo -H -u neolneol pnpm -C /opt/neolneol --filter web build
+# /opt/neolneol 은 서비스 사용자 전용(700)이다. 서비스 사용자 셸 안에서 먼저 cd 한다
+# (pnpm -C 는 실패: corepack이 -C 처리 전에 현재 디렉터리(/home/ec2-user)를 읽어 EACCES)
+sudo -H -u neolneol bash -c 'cd /opt/neolneol && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile'
+sudo -H -u neolneol bash -c 'cd /opt/neolneol && pnpm --filter web build'
 sudo ls -l /opt/neolneol/web/dist/index.html
 ```
 
@@ -157,7 +159,7 @@ sslip.io에서 인증서 발급이 계속 실패하면(공용 도메인이라 �
 cd ~/Documents/ChatGPT/bootcamp/neolneol
 bash deploy/smoke.sh https://32-200-116-162.sslip.io        # 실제 도메인으로
 ```
-http→https 전환, 인증서, 서울시 연동, 보안 헤더, 121개 구역, 실시간·가상 비교, 좌표 요청 거부, 공유 링크 미리보기·잘못된 링크, Bedrock 해석 1회 등 13항목. 실패가 0이면 통과.
+http→https 전환, 인증서, 서울시 연동, 보안 헤더, 121개 구역, 실시간·가상 비교, 좌표 요청 거부, 공유 링크 미리보기·잘못된 링크, 숨김·민감 경로 404, Bedrock 해석 1회 등 15항목. 실패가 0이면 통과.
 
 로그에 키가 없는지(EC2):
 ```bash
@@ -180,23 +182,54 @@ K=$(sudo grep ^SEOUL_API_KEY= /etc/neolneol.env | cut -d= -f2 | cut -c1-8); sudo
 - Android Chrome: 주소창 자물쇠 → 권한 → 위치.
 - 시간은 휴대폰·서버 시간대와 상관없이 서울 시각으로 보여야 한다.
 
-### 2-15. README 배포 주소 반영 (맥에서)
+### 2-15. README 배포 주소 반영 (맥에서, 2026-12-13 반영 완료)
 ```bash
 cd ~/Documents/ChatGPT/bootcamp/neolneol
 sed -i '' 's|^\*\*배포 주소\*\*: (배포 후 기입)|**배포 주소**: https://32-200-116-162.sslip.io|' README.md   # 실제 도메인으로
 git add README.md && git commit -m "배포 주소 반영" && git push origin main
 ```
 
-## 3. 코드 갱신
+## 3. 코드 갱신 (재배포)
 ```bash
+cd ~                                                   # 이후 명령이 ec2-user 홈에서 시작하도록
+PREV=$(sudo git -C /opt/neolneol-src rev-parse HEAD); echo "이전 커밋 $PREV"
 sudo git -C /opt/neolneol-src pull --ff-only
+sudo git -C /opt/neolneol-src log -1 --oneline
 sudo rsync -a --delete --exclude node_modules --exclude web/dist --exclude /.cache --exclude /.local --exclude scripts/probe-result.json \
   /opt/neolneol-src/neolneol/ /opt/neolneol/
 sudo chown -R neolneol:neolneol /opt/neolneol
-sudo -H -u neolneol pnpm -C /opt/neolneol install --frozen-lockfile && sudo -H -u neolneol pnpm -C /opt/neolneol --filter web build
-sudo systemctl restart neolneol && sleep 3 && curl -s http://127.0.0.1:3030/api/health; echo
+sudo -H -u neolneol bash -c 'cd /opt/neolneol && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile && pnpm --filter web build' \
+  && sudo systemctl restart neolneol && sleep 3 && curl -s http://127.0.0.1:3030/api/health; echo
+```
+설치나 빌드가 실패하면 `&&` 때문에 재시작하지 않는다(실행 중인 프로세스는 이전 코드로 계속 동작). 이전 커밋으로 되돌리기:
+```bash
+sudo git -C /opt/neolneol-src checkout "$PREV"
+sudo rsync -a --delete --exclude node_modules --exclude web/dist --exclude /.cache --exclude /.local --exclude scripts/probe-result.json \
+  /opt/neolneol-src/neolneol/ /opt/neolneol/ && sudo chown -R neolneol:neolneol /opt/neolneol
+sudo -H -u neolneol bash -c 'cd /opt/neolneol && pnpm install --frozen-lockfile && pnpm --filter web build' && sudo systemctl restart neolneol
+sudo git -C /opt/neolneol-src checkout main          # 다음 갱신 전에 main 으로 복귀
 ```
 `/.cache`·`/.local`(서비스 사용자의 corepack·pnpm 저장소)는 지우지 않는다. 서비스 유닛이 바뀐 커밋이면 `sudo cp /opt/neolneol/deploy/neolneol.service /etc/systemd/system/ && sudo systemctl daemon-reload` 후 재시작한다.
+
+## 4. 실제 배포 기록 (2026-12-13, 커밋 `7d8c1d3`)
+아래 결과는 **그 시점의 측정값**이다. 서울시 전망과 응답 시간은 시각마다 달라진다.
+
+| 항목 | 결과 |
+|---|---|
+| 주소 | https://32-200-116-162.sslip.io (Let's Encrypt 발급 성공, 만료 2027-03-13) |
+| 서버 | us-east-1, Amazon Linux 2023, m5.large, Node 24, Caddy 2.10.2. `neolneol`·`caddy` 둘 다 active·enabled, Express는 127.0.0.1:3030 에만 바인딩 |
+| IAM | 기존 `SafeRole-gachon-genai-19` 재사용(새 역할·정책 없음) |
+| 서울시 API | 미국 버지니아 북부 EC2에서 호출 성공. 대표 20/20곳 전망 확보, 광화문·덕수궁·서울숲공원·여의도한강공원 정각 전망 12개. PRD 5쌍 20건: 단독 우세 17, 동점 1, 양쪽 붐빔 2, 비교 불가 0 |
+| Bedrock | 앱 경로(Converse, Haiku 4.5 `us.` 프로필) probe 2/2 성공: 1169ms·1136ms, `stopReason: tool_use`, `via: model`, 호출당 입력 1564·출력 194 토큰. 오타 교정·장소 확인·시간 범위·활동·비교 의도 추출 확인 |
+| 외부 smoke test | 당시 스크립트 14항목: 통과 14, 경고 0, 실패 0. 바깥에서 모델 해석 1904ms |
+| 미확인 | 탄력적 IP 연결 여부, 실제 휴대폰(iOS·Android) 위치 권한·공유 확인 |
+
+### 배포 중 발견한 문제와 해결
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| `pnpm -C /opt/neolneol install` 이 `EACCES: permission denied, open '/home/ec2-user/.corepack.env'` 로 실패 | 서비스 사용자로 바꿔도 corepack이 `-C` 처리 전에 현재 디렉터리(ec2-user 홈)를 읽음 | 서비스 사용자 셸 안에서 `cd /opt/neolneol` 후 실행(2-5, 3절). 고정한 pnpm 버전(9.15.0)은 그대로 |
+| 서울시 probe가 ‘연결하지 못했어요’로만 실패 | 잘못된 인증키에 서울시가 HTTP 200 + `application/xml` 로 `INFO-100` 을 돌려주는데, 코드는 JSON으로 읽다가 `SyntaxError` 를 연결 실패로 처리 | 키 교체로 정상화. 코드도 고침: HTTP 상태와 API 결과 코드를 따로 보고, XML·JSON의 `INFO-100`(인증키)·`INFO-200`(데이터 없음)·`ERROR-337`(한도)·`ERROR-5xx`(서버) 를 구분, JSON이 아닌 본문은 ‘형식을 읽지 못했어요’. 로그에는 결과 코드·HTTP 상태만 남기고 키·URL·메시지 원문은 남기지 않음 |
+| 인증서 발급 직후 스캐너가 `/.env`, `/.git/HEAD`, `/backup.sql`, `/.ssh/id_rsa`, `/secrets.json` 등을 요청 | 없는 경로도 SPA로 돌려 같은 `index.html` 을 200으로 응답(같은 크기·ETag). 정적 파일은 `web/dist` 안만 나가므로 실제 유출은 없었음 | `/`·`/index.html`·`/c`·`/api/*`·`web/dist` 빌드 파일만 응답하고 나머지는 404. 숨김 경로(`/.`로 시작하는 구간, 인코딩 포함)는 맨 앞에서 404, 정적 파일도 `dotfiles: 'deny'`. 회귀 테스트(20개 경로, dist 안팎 미끼 파일)와 smoke 항목 추가 |
 
 ## 비용·운영 메모
 - 공인 IPv4(탄력적 IP 포함)와 m5.large는 시간당 요금이 붙는다. 발표가 끝나면 인스턴스 중지와 IP 해제를 잊지 않는다.

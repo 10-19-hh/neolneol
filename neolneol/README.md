@@ -7,7 +7,13 @@
 - **공유 링크** `/c?m&p&s&e&pick&src`: 받은 사람도 같은 표. 실시간은 열 때 다시 계산하고 바뀐 점을 알린다.
 - 자연어 해석(Amazon Bedrock Claude Haiku 4.5, Converse API, 실패 시 규칙 해석), 장소·시간 비교, 핫플 순위, 약속 문구 복사.
 
-**배포 주소**: (배포 후 기입) · 배포 절차와 점검은 [`deploy/README-deploy.md`](deploy/README-deploy.md)
+**배포 주소**: https://32-200-116-162.sslip.io (2026-12-13 배포, 커밋 `7d8c1d3`) · 배포 절차·실제 배포 기록은 [`deploy/README-deploy.md`](deploy/README-deploy.md)
+
+```
+휴대폰/PC ──HTTPS──▶ Caddy 2.10.2 (Let's Encrypt) ──127.0.0.1:3030──▶ Node 24 + Express (web/dist 서빙)
+                       EC2 us-east-1 · Amazon Linux 2023 · systemd     ├─▶ 서울시 실시간 인구데이터 API
+                                                                        └─▶ Bedrock Converse · Claude Haiku 4.5 (인스턴스 역할)
+```
 
 ## 구조
 ```
@@ -64,17 +70,20 @@ pnpm e2e                     # Playwright, 375px, 설치된 Chrome 사용
 | `GET /api/health` | 서울시·Bedrock 상태, 캐시 수 |
 
 ## 검증 상태 (2026-12-13)
-- 단위 테스트 107개, e2e 9개 통과(Node 24.24). 단위 테스트는 서버 시간대 `America/New_York`·`UTC`·`Asia/Seoul`에서 각각 통과. 구현 프롬프트 §4 필수 테스트 포함.
+- 단위 테스트 116개, e2e 9개 통과(Node 24.24). 숨김·민감 경로 404, 서울시 API 결과 코드(INFO-100 등) 구분 회귀 테스트 포함. 단위 테스트는 서버 시간대 `America/New_York`·`UTC`·`Asia/Seoul`에서 각각 통과. 구현 프롬프트 §4 필수 테스트 포함.
 - **구역 좌표**: `tmp/areas.zip`(서울시 121장소 영역, WGS84)에서 중심점 계산. 121개 코드 모두 일치. 목업 근사 좌표와 0.1~0.6km 차이.
-- **서울시 연동**: 정식 키로 `pnpm probe:seoul` 실행(2026-12-13 14:15 기준). 대표 20곳 모두 정각 전망 12개 제공. PRD 5쌍 20건은 단독 우세 12, 동점 8, 양쪽 붐빔·비교 불가 0 → 장소 비교 유지.
+- **서울시 연동**(측정 시점마다 결과가 다르다)
+  - 로컬(한국), 2026-12-13 14:15: 대표 20곳 모두 정각 전망 12개. PRD 5쌍 20건은 단독 우세 12, 동점 8, 양쪽 붐빔·비교 불가 0.
+  - **EC2(미국 버지니아 북부), 2026-12-13 배포 시**: 호출 성공, 대표 20/20곳 전망 확보. 단독 우세 17, 동점 1, 양쪽 붐빔 2, 비교 불가 0 → 장소 비교 유지.
 - **Bedrock** (현재 배포 설정: us-east-1, Bedrock Runtime Converse, Claude Haiku 4.5 `us.` 추론 프로필, 기존 인스턴스 역할 `SafeRole-gachon-genai-19`)
-  - EC2에서 AWS CLI `bedrock-runtime converse`로 같은 프로필 호출 성공(2026-12-13, 사용자 확인).
-  - 앱 코드(AWS SDK v3 `ConverseCommand`, 도구 강제 호출 → zod 재검사)는 모의 응답으로 요청 형식·잘림(`max_tokens`)·형식 오류·시간 초과·하루 상한(서울 자정 경계)을 테스트. **앱을 통한 실제 호출은 미확인** → EC2에서 `probe-bedrock.ts`.
+  - **EC2 앱 경로 실제 호출 성공**(2026-12-13): probe 2/2, 1169ms·1136ms, `stopReason: tool_use`, `via: model`, 호출당 입력 1564·출력 194 토큰. 바깥 smoke test에서 모델 해석 1904ms.
+  - 모의 응답 테스트: 요청 형식, 잘림(`max_tokens`), 형식 오류, 시간 초과, 하루 상한(서울 자정 경계).
   - 기록: 처음에는 서울 리전 + Haiku 5.5(Mantle, 이후 Runtime 전역 프로필)를 가정했으나, 교육 계정이 리전을 us-east-1로 고정하고 Haiku 4.5 호출이 검증돼 이 설정으로 확정했다.
-- **배포 리허설**(로컬): 깨끗한 복사본에서 `pnpm install --frozen-lockfile` → `web` 빌드 → systemd와 같은 실행 명령 → Caddy 2.10.2(로컬 인증서) 뒤에서 `deploy/smoke.sh` 13항목 통과. Caddy 로그에 쿼리 문자열 없음, 서버·Caddy 로그에 키 없음.
+- **실제 배포**(2026-12-13): https://32-200-116-162.sslip.io, Let's Encrypt 인증서(만료 2027-03-13), `neolneol`·`caddy` active·enabled, Express 127.0.0.1:3030 바인딩. 바깥 smoke test 14항목 통과·경고 0·실패 0(당시 스크립트 기준. 이후 숨김 경로 점검을 더해 15항목).
+- **배포 리허설**(로컬): 깨끗한 복사본 → `pnpm install --frozen-lockfile` → 빌드 → systemd와 같은 실행 명령 → Caddy 뒤 smoke test. Caddy 로그에 쿼리 문자열 없음, 로그에 키 없음.
 - **근처 대안 후보 수**(2km, 태그 겹침): 대표 20곳 중 5곳(뚝섬·망원·반포·여의도한강공원, 올림픽공원)이 0곳. 절반 미만이라 PRD §10에 따라 반경 2km 유지(`NEARBY_RADIUS_KM`).
 - **이동 시간**: 추정값은 `scripts/travel-check.md`에 채움. 지도 앱 비교는 **미실시**. 평균 오차가 ±15분을 넘으면 `RANGES`에서 30을 뺀다.
-- 실제 EC2·도메인 배포와 휴대폰 위치 권한 확인은 **미실시** → `deploy/README-deploy.md`.
+- **미확인**: 탄력적 IP 연결 여부(없으면 인스턴스 재시작 때 IP·주소가 바뀜), 실제 휴대폰(iOS Safari·Android Chrome) 위치 권한·공유 확인 → `deploy/README-deploy.md` 2-14.
 
 ## 범위에서 뺀 것과 이유
 - 실제 일몰·날씨, 지도, 정확한 길찾기, 즐겨찾기, 알림: PRD 후속 기능.

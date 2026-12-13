@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 배포 뒤 점검. 맥북 등 바깥에서 실행한다.
+# 배포 뒤 점검(15항목). 맥북 등 바깥에서 실행한다.
 #   bash deploy/smoke.sh https://neolneol.duckdns.org
 #   bash deploy/smoke.sh https://neolneol.duckdns.org --no-model   (Bedrock 호출 없이)
 # 실패한 항목이 있으면 종료 코드 1
@@ -55,6 +55,15 @@ t=$(grep -o 'og:title" content="[^"]*' <<<"$c" | head -1 | sed 's/.*content="//'
 [[ -n "$t" ]] && ok "미리보기 제목: $t" || bad "og:title 없음"
 loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/c?m=syn&p=POI999&s=17&e=19")
 [[ "$loc" == 302*err=link* ]] && ok "잘못된 링크 → 첫 화면 ($loc)" || bad "잘못된 링크 처리: $loc"
+
+echo "== 숨김·민감 경로"
+leaked=""
+for p in /.env /.git/HEAD /.ssh/id_rsa /backup.sql /secrets.json /package.json /server/src/index.ts /%2e%2e/etc/passwd /random/page; do
+  out=$(curl -s -w '\n%{http_code}' "$BASE$p")
+  code="${out##*$'\n'}"; body="${out%$'\n'*}"
+  if [[ "$code" != 404 ]] || grep -q -E 'SEOUL_API_KEY|id="root"|ref: refs/|BEGIN .*PRIVATE KEY|root:x:0' <<<"$body"; then leaked+=" $p($code)"; fi
+done
+[[ -z "$leaked" ]] && ok "스캐너 경로 9곳 모두 404, 내용 노출 없음" || bad "404가 아니거나 내용이 보임:$leaked"
 
 if [[ $MODEL == 1 ]]; then
   echo "== Bedrock (1회 호출)"
