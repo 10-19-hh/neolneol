@@ -1,0 +1,22 @@
+[Unit]
+Description=Neolneol (Node 20 + Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=neolneol
+WorkingDirectory=/opt/neolneol
+# SEOUL_API_KEY, AWS_REGION, BEDROCK_MODEL_ID, PORT=3030 (권한 600, 키는 여기에만 둔다)
+EnvironmentFile=/etc/neolneol.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env pnpm --filter server start
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

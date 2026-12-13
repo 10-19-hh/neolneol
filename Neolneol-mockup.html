@@ -126,6 +126,21 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .sheet button.opt span{font-size:13px;color:var(--ink-2)}
 .sheet button.opt[aria-pressed=true] b::after{content:" · 사용 중";color:var(--accent);font-weight:600}
 .sheet button.opt:disabled{opacity:.45;cursor:default}
+/* v3: 지금 여기서, 근처 대안, 공유 */
+.here{margin-top:18px;width:100%;height:46px;border:1px solid var(--line-strong);border-radius:var(--radius);font-weight:600;background:var(--surface);display:flex;align-items:center;justify-content:center;gap:10px}
+.here::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-tint)}
+.here:hover{background:#FAF9F6}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{padding:3px 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.alts{margin-top:28px}
+.alts-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;padding-bottom:8px;border-bottom:2px solid var(--line-strong)}
+.alts-h h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em}
+.alts-h span{font-size:12px;color:var(--ink-3)}
+.shared{margin-top:18px;padding:10px 12px;background:var(--accent-tint);border-left:3px solid var(--accent);border-radius:4px;font-size:14px}
+.shared span{font-size:13px;color:var(--ink-2)}
+.secondary{height:48px;padding:0 14px;border-radius:var(--radius);border:1px solid var(--line-strong);background:var(--surface);font-weight:600;font-size:15px;flex-shrink:0}
 @media (min-width:700px){.answer h1{font-size:34px}}
 </style>
 </head>
@@ -144,12 +159,13 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <button type="submit">비교</button>
     </div>
     <div class="ex" id="ex"></div>
+    <button type="button" class="here" id="here">지금 여기서 찾기</button>
   </form>
   <div id="parsed"></div>
   <div id="out"></div>
 </main>
 
-<div class="dock" id="dock" hidden><div class="in"><span class="sum" id="sum"></span><button class="primary" id="act"></button></div><div id="fb"></div></div>
+<div class="dock" id="dock" hidden><div class="in"><span class="sum" id="sum"></span><button class="secondary" id="share" hidden>링크 공유</button><button class="primary" id="act"></button></div><div id="fb"></div></div>
 
 <div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-label="데이터 선택">
   <h3>어떤 데이터로 볼까요</h3>
@@ -187,20 +203,29 @@ const RAW=[
 ]
 const P=RAW.map(([id,name,alias,t,v])=>({id,name,alias,tags:t.split(' '),v:[...v].map(Number)}))
 const by=id=>P.find(p=>p.id===id)
+// 구역 대표 좌표(목업용 근사값). 실서비스는 서울시 영역 파일의 중심점을 쓴다.
+const COORD={101:[37.5444,127.0374],105:[37.5284,126.9340],95:[37.5110,126.9960],93:[37.5294,127.0696],94:[37.5555,126.8950],92:[37.5176,126.9583],68:[37.5445,127.0560],7:[37.5563,126.9236],88:[37.5725,126.9769],9:[37.5658,126.9751],6:[37.5700,126.9920],8:[37.5796,126.9770],116:[37.5743,126.9897],73:[37.5660,126.9250],91:[37.5512,126.9882],66:[37.5826,126.9830],3:[37.5636,126.9826],78:[37.5740,126.9850],127:[37.5206,127.1214],108:[37.5170,126.9700]}
+for(const p of P)[p.lat,p.lng]=COORD[p.id]
+const ORIGINS=[['강남역',37.4979,127.0276],['홍대입구역',37.5572,126.9245],['서울역',37.5547,126.9707],['잠실역',37.5133,127.1001],['건대입구역',37.5404,127.0692],['신촌역',37.5552,126.9369],['사당역',37.4766,126.9816],['노원역',37.6551,127.0613]]
+const NOW=15*60+20 // 체험판의 현재 시각
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+function km(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function travel(d){const r=1.4*d,m=r<=1.5?r/4.5*60:10+r/20*60;return Math.ceil(m/5)*5}
 // 저장된 서울시 응답(광화문·덕수궁, 인구 기준 2026-12-12 16:00). 17~22시만 사용.
 const SAVED={17:1,18:1,19:0,20:0,21:0,22:0}
 const MODES={syn:{label:'가상 체험',min:14,max:22},saved:{label:'저장된 전망 · 16:00 기준',min:17,max:22}}
-const EX={syn:['서울숲 vs 여의도 16~18시','종로3가, 광하문 16~19시 노을','한강 노을','성수 언제 가면 좋을까?'],saved:[]}
+const EX={syn:['서울숲 vs 여의도 16~18시','종로3가, 광하문 16~19시 노을','한강 노을','성수 언제 가면 좋을까?','명동 16~19시 야경'],saved:[]}
 
 let S
 function reset(mode){
-  S={mode,ids:[],start:mode==='saved'?17:16,end:mode==='saved'?19:18,tags:[],shift:mode==='saved',pick:[],confirm:[],notes:[],copied:false,query:''}
+  S={mode,ids:[],start:mode==='saved'?17:16,end:mode==='saved'?19:18,tags:[],shift:mode==='saved',pick:[],confirm:[],notes:[],copied:false,query:'',origin:null,range:60,stay:2,shared:null,chooseOrigin:false,locMsg:'',linked:false}
   if(mode==='saved')S.ids=[9]
   $('q').value=''
   draw()
 }
 
 /* ---------- 추천 규칙 ---------- */
+const q=(n,a,b)=>{const w=LV[n];return '‘'+w+'’'+(/[가-힣]/.test(w.slice(-1))&&(w.charCodeAt(w.length-1)-0xAC00)%28?a:b)}
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)}
 const key=v=>[...v].sort((a,b)=>b-a)
 function cmp(a,b){for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0}
@@ -220,8 +245,10 @@ function windows(pool){
 /* ---------- 입력 해석 (규칙 기반 축약판) ---------- */
 function parse(text){
   const q=text.trim()
+  S.origin=null;S.shared=null;S.chooseOrigin=false
   S.query=q;S.ids=[];S.tags=[];S.confirm=[];S.notes=[];S.pick=[];S.shift=false
   if(!q)return reset(S.mode)
+  if(/지금|여기서|근처/.test(q)&&!P.some(p=>q.includes(p.alias))){startHere();return}
   let t=q.replace(/광하문/g,()=>{S.notes.push('‘광하문’을 ‘광화문’으로 읽었어요.');return '광화문'})
   const m=t.match(/(\d{1,2})\s*시?\s*[~\-–]\s*(\d{1,2})\s*시?/)
   const n=x=>{x=+x;return x<12&&x>=1?x+12:x}
@@ -246,6 +273,7 @@ function hourSel(id,a,b,val){return '<select id="'+id+'">'+hours(a,b).map(h=>'<o
 function drawParsed(){
   const box=$('parsed');box.replaceChildren()
   const M=MODES[S.mode]
+  if(S.mode==='syn'&&!S.ids.length&&(S.chooseOrigin||S.origin)){drawHereParsed(box);return}
   const line=el('div',{className:'parsed'})
   const place=S.ids.length?S.ids.map(i=>by(i).name).join(' · '):S.confirm.length?'장소 확인 중':'전체 대표 장소'
   line.append(el('span',{},'<span class="k">장소</span><span class="chip">'+place+'</span>'))
@@ -295,7 +323,7 @@ function drawCompare(out){
   const multi=new Set(rows.map(r=>r.p.id)).size>1
   const ans=el('section',{className:'answer'+(bad?' warn':'')})
   let h,why
-  if(bad){h='덜 붐비는 선택지가 없어요';why='비교한 모든 일정에 ‘붐빔’ 시각이 있어요. 다른 시간을 골라 보세요.'}
+  if(bad){h='덜 붐비는 선택지가 없어요';why='비교한 모든 일정에 ‘붐빔’ 시각이 있어요. 아래 근처 대안을 보거나 다른 시간을 골라 보세요.'}
   else if(tied.length>1){h=tied.length+'개 일정이 같아요';why='가장 붐비는 정도가 '+LV[first.k[0]]+'로 같아요. 이동하기 편한 쪽을 고르세요.'}
   else{
     h='<span class="t">'+first.a+'시</span>, '+first.p.name
@@ -305,9 +333,9 @@ function drawCompare(out){
       const same=next.p.id===first.p.id
       const other=same?next.a+'시에 가면':jo(next.p.name,'은','는')+' '+next.a+'~'+next.b+'시에'
       const top=first.k[0],c1=first.k.filter(x=>x===top).length,c2=next.k.filter(x=>x===top).length
-      why=i===0?'가장 붐빌 때도 ‘'+LV[first.k[0]]+'’이에요. '+other+' ‘'+LV[next.k[0]]+'’까지 올라가요.'
-        :c1<c2?'둘 다 가장 붐빌 때 ‘'+LV[top]+'’이에요. '+(same?first.a+'시에 가면':first.p.name+'에서는')+' ‘'+LV[top]+'’ 시각이 '+c1+'번, '+(same?next.a+'시에 가면':jo(next.p.name,'은','는'))+' '+c2+'번이에요.'
-        :'가장 붐비는 정도는 둘 다 ‘'+LV[top]+'’이지만, '+(same?first.a+'시에 가면':jo(first.p.name,'이','가'))+' 덜 붐비는 시간이 더 길어요.'
+      why=i===0?'가장 붐빌 때도 '+q(first.k[0],'이에요','예요')+'. '+other+' ‘'+LV[next.k[0]]+'’까지 올라가요.'
+        :c1<c2?'둘 다 가장 붐빌 때 '+q(top,'이에요','예요')+'. '+(same?first.a+'시에 가면':first.p.name+'에서는')+' ‘'+LV[top]+'’ 시각이 '+c1+'번, '+(same?next.a+'시에 가면':jo(next.p.name,'은','는'))+' '+c2+'번이에요.'
+        :'가장 붐비는 정도는 둘 다 '+q(top,'이지만','지만')+', '+(same?first.a+'시에 가면':jo(first.p.name,'이','가'))+' 덜 붐비는 시간이 더 길어요.'
     }
   }
   const eyebrow=S.mode==='saved'?'같은 2시간, 언제 갈까':multi?'같은 시간, 어디가 덜 붐빌까':'같은 길이, 언제 갈까'
@@ -323,8 +351,108 @@ function drawCompare(out){
     board.append(row)
   })
   out.append(board)
+  const alts=nearAlts(rows[0])
+  if(alts)out.append(alts)
   out.append(legend())
   S.result=first.p&&!bad?first:null
+  if(S.shared&&S.result&&S.shared.pick!==S.result.p.id+'-'+S.result.a)out.querySelector('.shared').after(el('div',{className:'confirm',textContent:'보낸 뒤 결과가 바뀌었어요. 지금은 '+S.result.p.name+' '+S.result.a+'시가 가장 덜 붐벼요.'}))
+}
+
+/* ---------- v3: 붐비면 근처 대안 ---------- */
+function nearAlts(top){
+  if(S.mode!=='syn'||top.k[0]<2)return null
+  const base=top.p,dist=p=>km(base.lat,base.lng,p.lat,p.lng)
+  const c=P.filter(p=>!S.ids.includes(p.id)&&dist(p)<=2&&p.tags.some(t=>base.tags.includes(t))&&S.tags.every(t=>p.tags.includes(t)))
+    .map(p=>{const v=levels(p,top.a,top.b);return{p,a:top.a,b:top.b,v,k:key(v),d:dist(p)}})
+    .filter(r=>cmp(r.k,top.k)<0).sort((x,y)=>cmp(x.k,y.k)||x.d-y.d).slice(0,2)
+  const s=el('section',{className:'alts'})
+  s.append(el('div',{className:'alts-h'},'<h3>근처에서 덜 붐비는 곳</h3><span>'+base.name+'에서 2km 안 · 같은 '+top.a+'~'+top.b+'시</span>'))
+  if(!c.length){s.append(el('p',{className:'note',textContent:'근처에 더 한적한 곳이 없어요. 한 시간 늦게도 비교해 보세요.'}));return s}
+  for(const r of c){
+    const row=el('div',{className:'brow'})
+    row.innerHTML='<div class="bhead"><strong>'+r.p.name+'</strong><small>'+r.d.toFixed(1)+'km · 가장 붐빌 때 '+LV[r.k[0]]+'</small></div>'+cellsHtml(r,r.a,r.b,false)
+    const b=el('button',{className:'later',textContent:'같이 비교'});b.style.marginLeft='auto'
+    b.onclick=()=>{S.ids=[base.id,r.p.id];S.start=r.a;S.end=r.b;S.shift=false;S.notes=[];S.confirm=[];draw();scrollTo({top:0,behavior:'smooth'})}
+    row.querySelector('.bhead').append(b);s.append(row)
+  }
+  return s
+}
+
+/* ---------- v3: 지금 여기서 출발하면 ---------- */
+function startHere(){reset('syn');locate()}
+function locate(){
+  S.chooseOrigin=true;S.ids=[]
+  if(!navigator.geolocation){S.locMsg='이 브라우저는 위치를 지원하지 않아요. 출발 지역을 골라 주세요.';return draw()}
+  S.locMsg='현재 위치를 확인하고 있어요. 아래에서 출발 지역을 골라도 돼요.';draw()
+  navigator.geolocation.getCurrentPosition(pos=>{
+    if(!S.chooseOrigin)return
+    const {latitude:la,longitude:ln,accuracy:acc}=pos.coords
+    if(la<37.41||la>37.72||ln<126.76||ln>127.19){S.locMsg='서울 밖 위치예요. 출발 지역을 골라 주세요.';return draw()}
+    S.origin={name:'현재 위치',lat:la,lng:ln};S.chooseOrigin=false
+    S.locMsg=acc>1000?'위치가 정확하지 않아요(오차 약 '+Math.round(acc/1000)+'km). 출발 지역을 직접 골라도 돼요.':''
+    draw()
+  },()=>{if(S.chooseOrigin){S.locMsg='위치를 가져오지 못했어요. 출발 지역을 골라 주세요.';draw()}},{timeout:8000,maximumAge:60000})
+}
+function seg(label,opts,val,set){
+  const s=el('span',{},'<span class="k">'+label+'</span>'),w=el('span',{className:'seg'})
+  for(const [v,t] of opts){const b=el('button',{textContent:t});b.setAttribute('aria-pressed',v===val);b.onclick=()=>{set(v);S.pick=[];draw()};w.append(b)}
+  s.append(w);return s
+}
+function drawHereParsed(box){
+  if(S.chooseOrigin||!S.origin){
+    const c=el('div',{className:'confirm'})
+    c.append(el('p',{},'<b>어디서 출발하나요?</b>'+(S.locMsg?'<br>'+S.locMsg:'')))
+    const o=el('div',{className:'opts'})
+    const g=el('button',{textContent:'현재 위치'});g.onclick=locate;o.append(g)
+    for(const [n,la,ln] of ORIGINS){const b=el('button',{textContent:n,className:'ghost'});b.onclick=()=>{S.origin={name:n,lat:la,lng:ln};S.chooseOrigin=false;S.locMsg='';draw()};o.append(b)}
+    c.append(o);box.append(c);return
+  }
+  const line=el('div',{className:'parsed'})
+  const og=el('span',{},'<span class="k">출발</span><span class="chip">'+S.origin.name+'</span>')
+  const ch=el('button',{className:'later',textContent:'바꾸기'});ch.onclick=()=>{S.chooseOrigin=true;S.locMsg='';draw()};og.append(ch);line.append(og)
+  line.append(seg('이동',[[30,'30분 안'],[60,'1시간 안']],S.range,v=>{S.range=v}))
+  line.append(seg('머묾',[[1,'1시간'],[2,'2시간']],S.stay,v=>{S.stay=v}))
+  const tg=el('span',{},'<span class="k">활동</span>')
+  for(const g of TAGS){const b=el('button',{className:'chip'+(S.tags.includes(g)?'':' off'),textContent:g});b.onclick=()=>{S.tags=S.tags.includes(g)?S.tags.filter(x=>x!==g):[...S.tags,g];S.pick=[];draw()};tg.append(b)}
+  line.append(tg);box.append(line)
+  if(S.locMsg)box.append(el('div',{className:'confirm'},'<p>'+S.locMsg+'</p>'))
+}
+function pickRow(r,rows,meta,mark){
+  const pos=rows.findIndex(x=>cmp(x.k,r.k)===0)+1,on=S.pick.includes(r.p.id),win=pos===1&&mark
+  const row=el('div',{className:'brow'+(win?' win':'')})
+  row.innerHTML='<div class="bhead"><span class="rank">'+pos+'</span><strong>'+r.p.name+'</strong><small>'+meta+'</small><label class="pick"><input type="checkbox"'+(on?' checked':'')+(!on&&S.pick.length>=3?' disabled':'')+'> 비교</label></div>'+cellsHtml(r,r.a,r.b,win)
+  row.querySelector('input').onchange=()=>{S.pick=on?S.pick.filter(x=>x!==r.p.id):[...S.pick,r.p.id];draw()}
+  return row
+}
+function drawHere(out){
+  const o=S.origin,pool=P.filter(p=>S.tags.every(t=>p.tags.includes(t)))
+  const rows=[];let late=0
+  for(const p of pool){
+    const d=km(o.lat,o.lng,p.lat,p.lng),t=travel(d);if(t>S.range)continue
+    const arr=NOW+t,a=Math.ceil(arr/60),b=a+S.stay;if(b>22){late++;continue}
+    const v=levels(p,a,b);rows.push({p,a,b,v,k:key(v),d,t,arr})
+  }
+  rows.sort((x,y)=>cmp(x.k,y.k)||x.d-y.d)
+  const first=rows[0],rng=S.range===60?'1시간':S.range+'분'
+  const ans=el('section',{className:'answer'})
+  if(!first){ans.innerHTML='<div class="eyebrow">지금 '+o.name+'에서 출발하면</div><h1>'+rng+' 안에 갈 곳이 없어요</h1><p>'+(S.range<60?'이동 범위를 1시간으로 넓혀 보세요.':'출발 지역이나 활동을 바꿔 보세요.')+'</p>';out.append(ans);return}
+  const bad=first.k[0]===3
+  if(bad)ans.className+=' warn'
+  ans.innerHTML='<div class="eyebrow">지금 '+o.name+'에서 출발하면 · '+rng+' 안</div><h1>'+(bad?'덜 붐비는 곳이 없어요':'<span class="t">'+fmt(first.arr)+' 도착</span>, '+first.p.name)+'</h1><p>'+(bad?'갈 수 있는 곳 모두 붐비는 시각이 있어요. '+(S.range<60?'이동 범위를 1시간으로 넓혀 보세요.':'머무는 시간을 줄여 보세요.'):'약 '+first.t+'분 걸려요. '+first.a+'~'+first.b+'시에 가장 붐빌 때도 '+q(first.k[0],'이에요','예요')+'.')+'</p>'
+  out.append(ans)
+  out.append(el('div',{className:'listhead'},'<h2>갈 수 있는 곳</h2><span>덜 붐비는 순 · '+rows.length+'곳</span>'))
+  const board=el('section',{className:'board'})
+  for(const r of rows.slice(0,10))board.append(pickRow(r,rows,'약 '+r.t+'분 · '+r.d.toFixed(1)+'km · '+r.a+'~'+r.b+'시',!bad))
+  out.append(board)
+  out.append(legend('체험판은 오늘 15:20에 출발한다고 보고 계산해요. 이동 시간은 직선거리로 추정해 실제 경로와 다를 수 있어요.'+(late?' 22시 안에 끝나지 않는 '+late+'곳은 뺐어요.':'')))
+}
+
+/* ---------- v3: 공유 링크 ---------- */
+function cond(){return JSON.stringify([S.mode,S.ids,S.start,S.end,S.shift,S.tags])}
+function shareUrl(r){const q=new URLSearchParams({m:S.mode,p:S.ids.join(','),s:S.start,e:S.end,sh:S.shift?1:0,t:S.tags.join(','),pick:r.p.id+'-'+r.a});return location.href.split('?')[0]+'?'+q}
+function sharedBanner(){
+  const [id,a]=S.shared.pick.split('-').map(Number),p=by(id)
+  return el('div',{className:'shared'},'<b>일행이 고른 비교예요</b>'+(p?' · '+p.name+' '+a+'시':'')+'<br><span>같은 데이터로 다시 계산했어요. 조건을 바꾸면 내 비교로 이어져요.</span>')
 }
 
 function drawExplore(out){
@@ -347,10 +475,10 @@ function drawExplore(out){
   out.append(legend())
 }
 
-function legend(){
+function legend(extra){
   const f=el('div')
   f.append(el('div',{className:'legend'},LV.map((l,i)=>'<span><i class="l'+i+'" style="background:var(--lv'+i+')"></i>'+l+'</span>').join('')))
-  f.append(el('p',{className:'basis'},(S.mode==='saved'?'서울시 광화문·덕수궁 전망 · 인구 기준 2026.12.12 16:00 · 조회 16:32. 이후 실제 혼잡도가 아니에요.':'가상 데이터예요. 실제 서울의 혼잡도가 아니에요.')+' 정각 기준 구역 전망이라 매장 대기나 좌석은 알 수 없어요. 떠나는 정각까지 비교해요. 출처 <a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울특별시 열린데이터광장</a>'))
+  f.append(el('p',{className:'basis'},(extra?extra+' ':'')+(S.mode==='saved'?'서울시 광화문·덕수궁 전망 · 인구 기준 2026.12.12 16:00 · 조회 16:32. 이후 실제 혼잡도가 아니에요.':'가상 데이터예요. 실제 서울의 혼잡도가 아니에요.')+' 정각 기준 구역 전망이라 매장 대기나 좌석은 알 수 없어요. 떠나는 정각까지 비교해요. 출처 <a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울특별시 열린데이터광장</a>'))
   return f
 }
 
@@ -360,15 +488,32 @@ function drawDock(explore){
     d.hidden=!S.pick.length
     sum.textContent=S.pick.map(i=>by(i).name).join(' · ')
     act.textContent=S.pick.length===1?'시간 비교':S.pick.length+'곳 비교'
-    act.onclick=()=>{S.ids=[...S.pick];S.pick=[];S.shift=S.ids.length===1;S.notes=[];draw();scrollTo({top:0,behavior:'smooth'})}
+    $('share').hidden=true
+    act.onclick=()=>{
+      S.ids=[...S.pick];S.pick=[];S.shift=S.ids.length===1&&!S.origin;S.notes=[]
+      if(S.origin){
+        const arr=Math.max(...S.ids.map(id=>{const p=by(id);return NOW+travel(km(S.origin.lat,S.origin.lng,p.lat,p.lng))}))
+        S.start=Math.min(21,Math.ceil(arr/60));S.end=Math.min(22,S.start+S.stay)
+        S.notes.push(S.origin.name+'에서 모두 도착할 수 있는 '+S.start+'시부터 비교해요.')
+      }
+      draw();scrollTo({top:0,behavior:'smooth'})
+    }
   }else{
     d.hidden=!S.result
     if(!S.result)return
     const r=S.result
     sum.textContent=r.a+'시 '+r.p.name
+    const sh=$('share');sh.hidden=false;sh.textContent=S.linked?'복사했어요':'링크 공유'
+    sh.onclick=async()=>{
+      const url=shareUrl(r)
+      try{
+        if(navigator.share){await navigator.share({title:'널널',text:r.a+'시 '+r.p.name+' 어때?',url});return}
+        await navigator.clipboard.writeText(url);S.linked=true;drawDock(false);setTimeout(()=>{S.linked=false;drawDock(false)},2000)
+      }catch(e){if(e&&e.name==='AbortError')return;$('fb').replaceChildren(el('div',{className:'fallback',textContent:url}))}
+    }
     act.textContent=S.copied?'복사했어요':'약속 문구 복사'
     act.onclick=async()=>{
-      const msg='오늘 '+r.a+'시에 '+r.p.name+'에서 만나자. '+r.b+'시까지 정각별 전망은 '+r.v.map(x=>LV[x]).join(' → ')+'이야. ('+(S.mode==='saved'?'서울시 2026.12.12 16:00 기준 전망':'널널 가상 데이터')+')'
+      const msg='오늘 '+r.a+'시에 '+r.p.name+'에서 만나자. '+r.b+'시까지 정각별 전망은 '+r.v.map(x=>LV[x]).join(' → ')+'이야. ('+(S.mode==='saved'?'서울시 2026.12.12 16:00 기준 전망':'널널 가상 데이터')+') '+shareUrl(r)
       try{await navigator.clipboard.writeText(msg);S.copied=true;drawDock(false);setTimeout(()=>{S.copied=false;drawDock(false)},2000)}
       catch{$('fb').replaceChildren(el('div',{className:'fallback',textContent:msg}))}
     }
@@ -383,7 +528,11 @@ function draw(){
   const ex=$('ex');ex.replaceChildren()
   for(const t of EX[S.mode]){const b=el('button',{type:'button',textContent:t});b.onclick=()=>{$('q').value=t;parse(t)};ex.append(b)}
   drawParsed()
+  $('here').hidden=S.mode==='saved'
+  if(S.shared&&S.shared.cond!==cond())S.shared=null
   const out=$('out');out.replaceChildren();S.result=null
+  if(S.shared)out.append(sharedBanner())
+  if(S.mode==='syn'&&!S.ids.length&&(S.origin||S.chooseOrigin)){if(S.origin&&!S.chooseOrigin)drawHere(out);drawDock(true);return}
   const explore=!S.ids.length&&S.mode==='syn'
   if(S.confirm.length&&!S.ids.length){out.append(el('div',{className:'empty',textContent:'위에서 장소를 확인하면 결과가 나와요.'}));$('dock').hidden=true;return}
   explore?drawExplore(out):drawCompare(out)
@@ -392,6 +541,7 @@ function draw(){
 
 $('ask').onsubmit=e=>{e.preventDefault();parse($('q').value)}
 $('home').onclick=()=>reset('syn')
+$('here').onclick=startHere
 $('modeBtn').onclick=()=>{
   for(const b of document.querySelectorAll('.sheet .opt'))b.setAttribute('aria-pressed',b.dataset.m===S.mode)
   $('sheet').hidden=false
@@ -399,8 +549,15 @@ $('modeBtn').onclick=()=>{
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true}
 for(const b of document.querySelectorAll('.sheet .opt'))b.onclick=()=>{$('sheet').hidden=true;reset(b.dataset.m)}
 const qp=new URLSearchParams(location.search)
-reset(qp.get('mode')==='saved'?'saved':'syn')
-if(qp.get('q'))parse($('q').value=qp.get('q'))
+reset(qp.get('m')==='saved'||qp.get('mode')==='saved'?'saved':'syn')
+if(qp.get('p')){
+  const ids=qp.get('p').split(',').map(Number).filter(by).slice(0,3),s=+qp.get('s'),e=+qp.get('e'),M=MODES[S.mode]
+  if(ids.length&&s>=M.min&&e<=M.max&&s<e){
+    S.ids=S.mode==='saved'?[9]:ids;S.start=s;S.end=e;S.shift=qp.get('sh')==='1'
+    S.tags=(qp.get('t')||'').split(',').filter(t=>TAGS.includes(t))
+    S.shared={pick:qp.get('pick')||'',cond:cond()};draw()
+  }else{S.notes.push('열 수 없는 링크예요. 처음 화면을 보여드려요.');draw()}
+}else if(qp.get('q'))parse($('q').value=qp.get('q'))
 </script>
 </body>
 </html>

@@ -1,0 +1,362 @@
+[
+ {
+  "id": "gu-종로구",
+  "kind": "gu",
+  "name": "종로구",
+  "lat": 37.5735,
+  "lng": 126.979,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-중구",
+  "kind": "gu",
+  "name": "중구",
+  "lat": 37.5638,
+  "lng": 126.9976,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-용산구",
+  "kind": "gu",
+  "name": "용산구",
+  "lat": 37.5326,
+  "lng": 126.9905,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-성동구",
+  "kind": "gu",
+  "name": "성동구",
+  "lat": 37.5634,
+  "lng": 127.0369,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-광진구",
+  "kind": "gu",
+  "name": "광진구",
+  "lat": 37.5385,
+  "lng": 127.0823,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-동대문구",
+  "kind": "gu",
+  "name": "동대문구",
+  "lat": 37.5744,
+  "lng": 127.0396,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-중랑구",
+  "kind": "gu",
+  "name": "중랑구",
+  "lat": 37.6066,
+  "lng": 127.0927,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-성북구",
+  "kind": "gu",
+  "name": "성북구",
+  "lat": 37.5894,
+  "lng": 127.0167,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-강북구",
+  "kind": "gu",
+  "name": "강북구",
+  "lat": 37.6396,
+  "lng": 127.0257,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-도봉구",
+  "kind": "gu",
+  "name": "도봉구",
+  "lat": 37.6688,
+  "lng": 127.0471,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-노원구",
+  "kind": "gu",
+  "name": "노원구",
+  "lat": 37.6542,
+  "lng": 127.0568,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-은평구",
+  "kind": "gu",
+  "name": "은평구",
+  "lat": 37.6027,
+  "lng": 126.9291,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-서대문구",
+  "kind": "gu",
+  "name": "서대문구",
+  "lat": 37.5791,
+  "lng": 126.9368,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-마포구",
+  "kind": "gu",
+  "name": "마포구",
+  "lat": 37.5663,
+  "lng": 126.9019,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-양천구",
+  "kind": "gu",
+  "name": "양천구",
+  "lat": 37.5169,
+  "lng": 126.8664,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-강서구",
+  "kind": "gu",
+  "name": "강서구",
+  "lat": 37.5509,
+  "lng": 126.8495,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-구로구",
+  "kind": "gu",
+  "name": "구로구",
+  "lat": 37.4954,
+  "lng": 126.8874,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-금천구",
+  "kind": "gu",
+  "name": "금천구",
+  "lat": 37.4569,
+  "lng": 126.8955,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-영등포구",
+  "kind": "gu",
+  "name": "영등포구",
+  "lat": 37.5264,
+  "lng": 126.8962,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-동작구",
+  "kind": "gu",
+  "name": "동작구",
+  "lat": 37.5124,
+  "lng": 126.9393,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-관악구",
+  "kind": "gu",
+  "name": "관악구",
+  "lat": 37.4784,
+  "lng": 126.9516,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-서초구",
+  "kind": "gu",
+  "name": "서초구",
+  "lat": 37.4837,
+  "lng": 127.0324,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-강남구",
+  "kind": "gu",
+  "name": "강남구",
+  "lat": 37.5172,
+  "lng": 127.0473,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-송파구",
+  "kind": "gu",
+  "name": "송파구",
+  "lat": 37.5145,
+  "lng": 127.1059,
+  "coordSource": "manual"
+ },
+ {
+  "id": "gu-강동구",
+  "kind": "gu",
+  "name": "강동구",
+  "lat": 37.5301,
+  "lng": 127.1238,
+  "coordSource": "manual"
+ },
+ {
+  "id": "st-POI014",
+  "kind": "station",
+  "name": "강남역",
+  "lat": 37.49886,
+  "lng": 127.02813,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI055",
+  "kind": "station",
+  "name": "홍대입구역(2호선)",
+  "lat": 37.55676,
+  "lng": 126.92301,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI033",
+  "kind": "station",
+  "name": "서울역",
+  "lat": 37.55659,
+  "lng": 126.97303,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI119",
+  "kind": "station",
+  "name": "잠실역",
+  "lat": 37.512,
+  "lng": 127.10037,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI015",
+  "kind": "station",
+  "name": "건대입구역",
+  "lat": 37.53997,
+  "lng": 127.0682,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI040",
+  "kind": "station",
+  "name": "신촌·이대역",
+  "lat": 37.55704,
+  "lng": 126.93897,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI029",
+  "kind": "station",
+  "name": "사당역",
+  "lat": 37.47793,
+  "lng": 126.98127,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI045",
+  "kind": "station",
+  "name": "왕십리역",
+  "lat": 37.56222,
+  "lng": 127.0389,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI046",
+  "kind": "station",
+  "name": "용산역",
+  "lat": 37.53026,
+  "lng": 126.96082,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI054",
+  "kind": "station",
+  "name": "혜화역",
+  "lat": 37.58248,
+  "lng": 127.00176,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI039",
+  "kind": "station",
+  "name": "신림역",
+  "lat": 37.48468,
+  "lng": 126.92934,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI038",
+  "kind": "station",
+  "name": "신도림역",
+  "lat": 37.5091,
+  "lng": 126.8902,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI017",
+  "kind": "station",
+  "name": "고속터미널역",
+  "lat": 37.50481,
+  "lng": 127.00586,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI034",
+  "kind": "station",
+  "name": "선릉역",
+  "lat": 37.50605,
+  "lng": 127.04981,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI050",
+  "kind": "station",
+  "name": "천호역",
+  "lat": 37.53924,
+  "lng": 127.12501,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI036",
+  "kind": "station",
+  "name": "수유역",
+  "lat": 37.64148,
+  "lng": 127.0257,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI043",
+  "kind": "station",
+  "name": "연신내역",
+  "lat": 37.61866,
+  "lng": 126.92073,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI053",
+  "kind": "station",
+  "name": "합정역",
+  "lat": 37.54938,
+  "lng": 126.91173,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI063",
+  "kind": "station",
+  "name": "노량진",
+  "lat": 37.51389,
+  "lng": 126.94406,
+  "coordSource": "polygon-centroid"
+ },
+ {
+  "id": "st-POI072",
+  "kind": "station",
+  "name": "여의도",
+  "lat": 37.52502,
+  "lng": 126.92553,
+  "coordSource": "polygon-centroid"
+ }
+]

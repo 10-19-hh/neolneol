@@ -1,0 +1,18 @@
+# 브라우저 위치 기능은 HTTPS에서만 동작한다. Caddy가 인증서를 자동으로 받는다.
+# neolneol.example.com 을 실제 도메인으로 바꾼다(EC2 공인 IP를 가리키는 A 레코드 필요).
+neolneol.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:3030
+	log {
+		output stdout
+		# 쿼리 문자열은 남기지 않는다(공유 링크 조건 외 개인정보 없음)
+		format filter {
+			wrap console
+			fields {
+				request>uri query {
+					delete *
+				}
+			}
+		}
+	}
+}

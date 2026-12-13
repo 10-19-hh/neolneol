@@ -1,0 +1,26 @@
+{
+  "name": "neolneol",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:data": "node scripts/build-places.mjs",
+    "build": "pnpm -r --filter ./shared --filter ./web --filter ./server run build",
+    "test": "vitest run",
+    "dev:server": "pnpm --filter server dev",
+    "dev:web": "pnpm --filter web dev",
+    "start": "pnpm --filter server start",
+    "e2e": "pnpm --filter web e2e",
+    "probe:seoul": "node --env-file=.env --import tsx scripts/probe-seoul.ts",
+    "probe:bedrock": "node --env-file=.env --import tsx scripts/probe-bedrock.ts"
+  },
+  "devDependencies": {
+    "@neolneol/shared": "workspace:^",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

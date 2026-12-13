@@ -1,0 +1,11 @@
+:root{
+  --bg:#F3F1EC; --surface:#FFFFFF; --line:#D8D4CB; --line-strong:#1A1D21;
+  --ink:#16191D; --ink-2:#4B5159; --ink-3:#7A8089;
+  --accent:#0052A4; --accent-tint:#E3ECF7;
+  --lv0:#1F9D55; --lv0-bg:#DDF1E4; --lv0-ink:#14562F;
+  --lv1:#D9A300; --lv1-bg:#FBF0C9; --lv1-ink:#6B5000;
+  --lv2:#E8710A; --lv2-bg:#FDE3CC; --lv2-ink:#8A3F00;
+  --lv3:#D0243C; --lv3-bg:#F9D5D9; --lv3-ink:#8E1426;
+  --radius:6px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+}
