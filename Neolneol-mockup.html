@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>널널 · 디자인 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F3F1EC; --surface:#FFFFFF; --line:#D8D4CB; --line-strong:#1A1D21;
+  --ink:#16191D; --ink-2:#4B5159; --ink-3:#7A8089;
+  --accent:#0052A4; --accent-tint:#E3ECF7;
+  --lv0:#1F9D55; --lv0-bg:#DDF1E4; --lv0-ink:#14562F;
+  --lv1:#D9A300; --lv1-bg:#FBF0C9; --lv1-ink:#6B5000;
+  --lv2:#E8710A; --lv2-bg:#FDE3CC; --lv2-ink:#8A3F00;
+  --lv3:#D0243C; --lv3-bg:#F9D5D9; --lv3-ink:#8E1426;
+  --radius:6px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--font);font-feature-settings:"tnum";letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px 120px}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:560px;margin:0 auto;padding:0 18px;height:52px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.04em}
+.mode{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.mode b{font-weight:600;color:var(--ink)}
+.mode::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--ink-2);border-bottom:1.5px solid var(--ink-2);transform:rotate(45deg) translateY(-2px)}
+.strip{background:var(--lv1-bg);color:var(--lv1-ink);font-size:13px;padding:6px 18px;text-align:center;border-bottom:1px solid #EADDA8}
+
+/* 질문 */
+.ask{padding:26px 0 6px}
+.ask label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.field{display:flex;align-items:center;border-bottom:2px solid var(--line-strong)}
+.field input{flex:1;min-width:0;border:0;background:none;padding:8px 0 10px;font-size:22px;font-weight:600;letter-spacing:-.03em}
+.field input::placeholder{color:#A5A39C;font-weight:400}
+.field button{font-size:15px;font-weight:600;color:var(--accent);padding:8px 0 8px 12px}
+.ex{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.ex button{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ex button:hover{color:var(--ink);text-decoration-color:var(--ink)}
+
+/* 해석 줄 */
+.parsed{margin-top:22px;border-top:1px solid var(--line);font-size:14px}
+.parsed > *{padding:9px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.parsed .k{width:36px;flex-shrink:0}
+.parsed .later{margin-left:auto}
+.parsed select{font:inherit;font-weight:600;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font-feature-settings:"tnum"}
+.parsed .k{color:var(--ink-3);font-size:12px}
+.chip{font-weight:600}
+.chip.off{color:var(--ink-3);font-weight:400}
+.later{font-size:13px;color:var(--accent);font-weight:600}
+.later[aria-pressed=true]::before{content:"✓ "}
+.confirm{margin-top:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--lv1);border-radius:var(--radius);font-size:14px}
+.confirm p{margin:0}
+.confirm p+p{margin-top:8px}
+.confirm .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.confirm .opts button{border:1px solid var(--line-strong);border-radius:4px;padding:5px 10px;font-size:13px;font-weight:600;background:var(--surface)}
+.confirm .opts button.ghost{border-color:var(--line);color:var(--ink-2);font-weight:400}
+.note{font-size:13px;color:var(--ink-2);margin-top:8px}
+
+/* 답 */
+.answer{padding:28px 0 18px}
+.answer .eyebrow{font-size:13px;color:var(--ink-2);margin-bottom:4px}
+.answer h1{margin:0;font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-.045em}
+.answer h1 .t{color:var(--accent)}
+.answer p{margin:8px 0 0;font-size:15px;color:var(--ink-2);max-width:30em}
+.answer.warn h1{color:var(--lv3-ink)}
+
+/* 안내판 */
+.board{border-top:2px solid var(--line-strong)}
+.brow{padding:12px 0 14px;border-bottom:1px solid var(--line);position:relative}
+.brow.win{background:linear-gradient(var(--accent),var(--accent)) left/3px 100% no-repeat}
+.brow{padding-left:12px}
+.bhead{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.bhead .rank{width:20px;font-weight:800;font-size:15px;color:var(--ink-3)}
+.brow.win .rank{color:var(--accent)}
+.bhead strong{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.bhead small{font-size:12px;color:var(--ink-3)}
+.bhead .pick{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.bhead .pick input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px}
+.cell{min-width:0}
+.cell .h{display:block;font-size:11px;color:var(--ink-3);margin-bottom:3px;padding-left:2px}
+.cell .h.in{color:var(--accent);font-weight:700}
+.cell .b{display:block;height:34px;border-radius:4px;font-size:13px;font-weight:600;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden;position:relative}
+.cell .b::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.l0{background:var(--lv0-bg);color:var(--lv0-ink)}.l0::before{background:var(--lv0)}
+.l1{background:var(--lv1-bg);color:var(--lv1-ink)}.l1::before{background:var(--lv1)}
+.l2{background:var(--lv2-bg);color:var(--lv2-ink)}.l2::before{background:var(--lv2)}
+.l3{background:var(--lv3-bg);color:var(--lv3-ink)}.l3::before{background:var(--lv3)}
+.cell.out .b{opacity:.32}
+.cell .b.na{background:repeating-linear-gradient(135deg,#ECEAE4 0 6px,#E3E0D8 6px 12px);color:var(--ink-3)}
+.range{position:relative;height:5px;margin:0 0 4px}
+.range i{position:absolute;top:0;height:5px;background:var(--accent);border-radius:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 0;font-size:12px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px}
+.basis{margin-top:14px;font-size:12px;line-height:1.6;color:var(--ink-3)}
+.basis a{color:inherit}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0 10px}
+.listhead h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.04em}
+.listhead span{font-size:13px;color:var(--ink-2)}
+.empty{padding:32px 0;color:var(--ink-2);border-top:2px solid var(--line-strong)}
+
+/* 하단 바 */
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 18px calc(14px + env(safe-area-inset-bottom))}
+.dock .in{max-width:524px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.dock .sum{flex:1;min-width:0;font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primary{height:48px;padding:0 20px;border-radius:var(--radius);background:var(--accent);color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
+.primary:hover{background:#00438A}
+.fallback{width:100%;margin-top:8px;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);user-select:all}
+
+/* 모드 시트 */
+.sheet{position:fixed;inset:0;background:#16191D66;display:flex;align-items:flex-end;z-index:20}
+.sheet[hidden]{display:none}
+.sheet .panel{width:100%;max-width:560px;margin:0 auto;background:var(--surface);border-radius:10px 10px 0 0;padding:18px 18px 28px}
+.sheet h3{margin:0 0 10px;font-size:17px}
+.sheet button.opt{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.sheet button.opt b{display:block;font-weight:600}
+.sheet button.opt span{font-size:13px;color:var(--ink-2)}
+.sheet button.opt[aria-pressed=true] b::after{content:" · 사용 중";color:var(--accent);font-weight:600}
+.sheet button.opt:disabled{opacity:.45;cursor:default}
+@media (min-width:700px){.answer h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <button class="logo" id="home" aria-label="널널 처음으로">널널</button>
+  <button class="mode" id="modeBtn"></button>
+</div></div>
+<div class="strip" id="strip"></div>
+
+<main class="wrap">
+  <form class="ask" id="ask">
+    <label for="q">어디를, 몇 시부터 몇 시까지?</label>
+    <div class="field">
+      <input id="q" maxlength="150" autocomplete="off" placeholder="성수 vs 홍대 17~19시">
+      <button type="submit">비교</button>
+    </div>
+    <div class="ex" id="ex"></div>
+  </form>
+  <div id="parsed"></div>
+  <div id="out"></div>
+</main>
+
+<div class="dock" id="dock" hidden><div class="in"><span class="sum" id="sum"></span><button class="primary" id="act"></button></div><div id="fb"></div></div>
+
+<div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-label="데이터 선택">
+  <h3>어떤 데이터로 볼까요</h3>
+  <button class="opt" data-m="live" disabled><b>실시간</b><span>서울시 실시간 인구데이터 · 배포 버전에서 제공</span></button>
+  <button class="opt" data-m="syn"><b>가상 체험</b><span>서울 20곳 · 합성한 혼잡도</span></button>
+  <button class="opt" data-m="saved"><b>저장된 전망</b><span>광화문·덕수궁 · 2026.12.12 16:00 기준 실제 응답</span></button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id)
+const LV=['여유','보통','약간 붐빔','붐빔']
+const TAGS=['산책','노을','데이트','카페','야경','한강']
+// 가상 데이터: 14~22시 정각별 등급. 체험판과 같은 값.
+const RAW=[
+ [101,'서울숲공원','서울숲','산책 데이트','212210001'],
+ [105,'여의도한강공원','여의도','노을 산책 한강 야경','121100112'],
+ [95,'반포한강공원','반포','노을 한강 야경 데이트','111011221'],
+ [93,'뚝섬한강공원','뚝섬','한강 산책 데이트','122210112'],
+ [94,'망원한강공원','망원','한강 산책 노을','211001122'],
+ [92,'노들섬','노들섬','노을 산책 데이트 야경','110001210'],
+ [68,'성수카페거리','성수','카페 데이트','332110011'],
+ [7,'홍대 관광특구','홍대','카페 데이트','111223332'],
+ [88,'광화문광장','광화문광장','노을 산책','222110001'],
+ [9,'광화문·덕수궁','덕수궁','산책 야경','321111000'],
+ [6,'종로·청계 관광특구','종로','산책 야경','123221110'],
+ [8,'경복궁','경복궁','산책 데이트','223211000'],
+ [116,'익선동','익선','카페 데이트','322222210'],
+ [73,'연남동','연남','산책 카페','121112210'],
+ [91,'남산공원','남산','야경 노을 산책','110112321'],
+ [66,'북촌한옥마을','북촌','산책 카페','322221100'],
+ [3,'명동 관광특구','명동','데이트 야경','122333321'],
+ [78,'인사동','인사동','카페 산책','221211010'],
+ [127,'올림픽공원','올림픽공원','산책 데이트','111000011'],
+ [108,'이촌한강공원','이촌','산책 한강 노을','111010111']
+]
+const P=RAW.map(([id,name,alias,t,v])=>({id,name,alias,tags:t.split(' '),v:[...v].map(Number)}))
+const by=id=>P.find(p=>p.id===id)
+// 저장된 서울시 응답(광화문·덕수궁, 인구 기준 2026-12-12 16:00). 17~22시만 사용.
+const SAVED={17:1,18:1,19:0,20:0,21:0,22:0}
+const MODES={syn:{label:'가상 체험',min:14,max:22},saved:{label:'저장된 전망 · 16:00 기준',min:17,max:22}}
+const EX={syn:['서울숲 vs 여의도 16~18시','종로3가, 광하문 16~19시 노을','한강 노을','성수 언제 가면 좋을까?'],saved:[]}
+
+let S
+function reset(mode){
+  S={mode,ids:[],start:mode==='saved'?17:16,end:mode==='saved'?19:18,tags:[],shift:mode==='saved',pick:[],confirm:[],notes:[],copied:false,query:''}
+  if(mode==='saved')S.ids=[9]
+  $('q').value=''
+  draw()
+}
+
+/* ---------- 추천 규칙 ---------- */
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)}
+const key=v=>[...v].sort((a,b)=>b-a)
+function cmp(a,b){for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0}
+const hours=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i)
+function levels(p,a,b){return hours(a,b).map(h=>S.mode==='saved'?SAVED[h]:p.v[h-14])}
+function windows(pool){
+  const rows=[]
+  for(const p of pool)for(const d of(S.shift&&S.end<MODES[S.mode].max?[0,1]:[0])){
+    const a=S.start+d,b=S.end+d,v=levels(p,a,b)
+    if(v.some(x=>x==null))continue
+    rows.push({p,a,b,v,k:key(v)})
+  }
+  rows.sort((x,y)=>cmp(x.k,y.k)||x.a-y.a||x.p.name.localeCompare(y.p.name,'ko'))
+  return rows
+}
+
+/* ---------- 입력 해석 (규칙 기반 축약판) ---------- */
+function parse(text){
+  const q=text.trim()
+  S.query=q;S.ids=[];S.tags=[];S.confirm=[];S.notes=[];S.pick=[];S.shift=false
+  if(!q)return reset(S.mode)
+  let t=q.replace(/광하문/g,()=>{S.notes.push('‘광하문’을 ‘광화문’으로 읽었어요.');return '광화문'})
+  const m=t.match(/(\d{1,2})\s*시?\s*[~\-–]\s*(\d{1,2})\s*시?/)
+  const n=x=>{x=+x;return x<12&&x>=1?x+12:x}
+  if(m){S.start=n(m[1]);S.end=n(m[2])}
+  else if(/언제|몇 ?시/.test(t)){S.start=16;S.end=18;S.shift=true;S.notes.push('시간을 정하지 않아 16~18시와 한 시간 늦은 구간을 비교했어요.')}
+  else S.notes.push('시간을 정하지 않아 16~18시로 비교했어요. 아래에서 바꿀 수 있어요.')
+  if(S.start<14||S.end>22||S.start>=S.end){S.start=16;S.end=18;S.notes.push('체험판은 오늘 14~22시 사이 정각만 비교해요.')}
+  if(/종로\s*3\s*가/.test(t)){S.confirm.push('jong');t=t.replace(/종로\s*3\s*가/g,'')}
+  if(/광화문(?!광장)/.test(t)){S.confirm.push('gate');t=t.replace(/광화문(?!광장)/g,'')}
+  if(/문래/.test(t))S.notes.push('문래동은 서울시 제공 구역이 아니라 비교에서 뺐어요.')
+  for(const p of P)if(t.includes(p.alias)||t.includes(p.name)){S.ids.push(p.id);t=t.split(p.name).join('').split(p.alias).join('')}
+  for(const g of TAGS)if(t.includes(g))S.tags.push(g)
+  S.ids=S.ids.slice(0,3)
+  if(S.ids.length===1&&!S.confirm.length)S.shift=true
+  draw()
+}
+
+/* ---------- 그리기 ---------- */
+function el(tag,attrs={},html=''){const e=document.createElement(tag);Object.assign(e,attrs);if(html)e.innerHTML=html;return e}
+function hourSel(id,a,b,val){return '<select id="'+id+'">'+hours(a,b).map(h=>'<option'+(h===val?' selected':'')+' value="'+h+'">'+h+':00</option>').join('')+'</select>'}
+
+function drawParsed(){
+  const box=$('parsed');box.replaceChildren()
+  const M=MODES[S.mode]
+  const line=el('div',{className:'parsed'})
+  const place=S.ids.length?S.ids.map(i=>by(i).name).join(' · '):S.confirm.length?'장소 확인 중':'전체 대표 장소'
+  line.append(el('span',{},'<span class="k">장소</span><span class="chip">'+place+'</span>'))
+  line.append(el('span',{},'<span class="k">시간</span>'+hourSel('from',M.min,M.max-1,S.start)+'→'+hourSel('to',S.start+1,M.max,S.end)))
+  if(S.mode==='syn'){
+    const tg=el('span',{},'<span class="k">활동</span>')
+    for(const g of TAGS){const b=el('button',{className:'chip'+(S.tags.includes(g)?'':' off'),textContent:g});b.onclick=()=>{S.tags=S.tags.includes(g)?S.tags.filter(x=>x!==g):[...S.tags,g];S.pick=[];draw()};tg.append(b)}
+    line.append(tg)
+  }
+  if(S.end<M.max&&S.mode==='syn'){const b=el('button',{className:'later',textContent:'한 시간 늦게도'});b.setAttribute('aria-pressed',S.shift);b.onclick=()=>{S.shift=!S.shift;draw()};const w=el('span');w.append(b);line.append(w)}
+  box.append(line)
+  $('from').onchange=e=>{S.start=+e.target.value;if(S.end<=S.start)S.end=S.start+1;draw()}
+  $('to').onchange=e=>{S.end=+e.target.value;draw()}
+  if(S.notes.length||S.confirm.length){
+    const c=el('div',{className:'confirm'})
+    for(const n of S.notes)c.append(el('p',{textContent:n}))
+    for(const k of S.confirm){
+      const p=el('p',{},k==='gate'?'<b>광화문</b>은 어느 구역인가요?':'<b>종로3가</b>는 따로 제공되지 않아요. 주변의 넓은 구역으로 볼까요?')
+      const o=el('div',{className:'opts'})
+      for(const id of k==='gate'?[88,9]:[6,0]){
+        const b=el('button',{textContent:id?by(id).name:'빼고 비교',className:id?'':'ghost'})
+        b.onclick=()=>{S.confirm=S.confirm.filter(x=>x!==k);if(id&&!S.ids.includes(id))S.ids.push(id);draw()}
+        o.append(b)
+      }
+      p.append(o);c.append(p)
+    }
+    box.append(c)
+  }
+}
+
+function cellsHtml(r,from,to,winner){
+  const n=to-from+1
+  return '<div class="cells" style="--n:'+n+'">'+hours(from,to).map(h=>{
+    const inside=h>=r.a&&h<=r.b
+    const lv=S.mode==='saved'?SAVED[h]:r.p.v[h-14]
+    const b=lv==null?'<span class="b na">-</span>':'<span class="b l'+lv+'">'+LV[lv]+'</span>'
+    return '<div class="cell'+(inside?'':' out')+'"><span class="h'+(inside&&winner?' in':'')+'">'+h+'시</span>'+b+'</div>'
+  }).join('')+'</div>'
+}
+
+function drawCompare(out){
+  const rows=windows(S.ids.map(by))
+  if(!rows.length){out.append(el('div',{className:'empty',textContent:'비교할 수 있는 구간이 없어요. 시간을 바꿔 보세요.'}));return}
+  const first=rows[0],next=rows.find(r=>cmp(r.k,first.k)!==0)
+  const tied=rows.filter(r=>cmp(r.k,first.k)===0)
+  const bad=first.k[0]===3
+  const multi=new Set(rows.map(r=>r.p.id)).size>1
+  const ans=el('section',{className:'answer'+(bad?' warn':'')})
+  let h,why
+  if(bad){h='덜 붐비는 선택지가 없어요';why='비교한 모든 일정에 ‘붐빔’ 시각이 있어요. 다른 시간을 골라 보세요.'}
+  else if(tied.length>1){h=tied.length+'개 일정이 같아요';why='가장 붐비는 정도가 '+LV[first.k[0]]+'로 같아요. 이동하기 편한 쪽을 고르세요.'}
+  else{
+    h='<span class="t">'+first.a+'시</span>, '+first.p.name
+    if(!next)why='정각별 전망은 '+first.v.map(x=>LV[x]).join(' → ')+'예요.'
+    else{
+      const i=first.k.findIndex((x,j)=>x!==next.k[j])
+      const same=next.p.id===first.p.id
+      const other=same?next.a+'시에 가면':jo(next.p.name,'은','는')+' '+next.a+'~'+next.b+'시에'
+      const top=first.k[0],c1=first.k.filter(x=>x===top).length,c2=next.k.filter(x=>x===top).length
+      why=i===0?'가장 붐빌 때도 ‘'+LV[first.k[0]]+'’이에요. '+other+' ‘'+LV[next.k[0]]+'’까지 올라가요.'
+        :c1<c2?'둘 다 가장 붐빌 때 ‘'+LV[top]+'’이에요. '+(same?first.a+'시에 가면':first.p.name+'에서는')+' ‘'+LV[top]+'’ 시각이 '+c1+'번, '+(same?next.a+'시에 가면':jo(next.p.name,'은','는'))+' '+c2+'번이에요.'
+        :'가장 붐비는 정도는 둘 다 ‘'+LV[top]+'’이지만, '+(same?first.a+'시에 가면':jo(first.p.name,'이','가'))+' 덜 붐비는 시간이 더 길어요.'
+    }
+  }
+  const eyebrow=S.mode==='saved'?'같은 2시간, 언제 갈까':multi?'같은 시간, 어디가 덜 붐빌까':'같은 길이, 언제 갈까'
+  ans.innerHTML='<div class="eyebrow">'+eyebrow+' · '+first.a+':00 → '+first.b+':00</div><h1>'+h+'</h1><p>'+why+'</p>'
+  out.append(ans)
+  const from=Math.min(...rows.map(r=>r.a)),to=Math.max(...rows.map(r=>r.b))
+  const board=el('section',{className:'board'})
+  rows.forEach((r,i)=>{
+    const win=!bad&&cmp(r.k,first.k)===0
+    const row=el('div',{className:'brow'+(win?' win':'')})
+    const title=multi?r.p.name:r.a+'시에 가면',meta=multi?r.a+'~'+r.b+'시':r.p.name+' · '+r.a+'~'+r.b+'시'
+    row.innerHTML='<div class="bhead"><span class="rank">'+(rows.findIndex(x=>cmp(x.k,r.k)===0)+1)+'</span><strong>'+title+'</strong><small>'+meta+' · 가장 붐빌 때 '+LV[r.k[0]]+'</small></div>'+cellsHtml(r,from,to,win)
+    board.append(row)
+  })
+  out.append(board)
+  out.append(legend())
+  S.result=first.p&&!bad?first:null
+}
+
+function drawExplore(out){
+  const pool=P.filter(p=>S.tags.every(t=>p.tags.includes(t)))
+  const all=windows(pool)
+  const rows=all.filter((r,i)=>all.findIndex(x=>x.p.id===r.p.id)===i).slice(0,10)
+  const head=el('div',{className:'listhead'},'<h2>덜 붐비는 순'+(S.tags.length?' · '+S.tags.join(' + '):'')+'</h2><span>'+pool.length+'곳 중 '+rows.length+'곳</span>')
+  out.append(head)
+  if(!rows.length){out.append(el('div',{className:'empty',textContent:'모든 활동에 맞는 곳이 없어요. 활동을 하나만 골라 보세요.'}));return}
+  const board=el('section',{className:'board'})
+  for(const r of rows){
+    const pos=rows.findIndex(x=>cmp(x.k,r.k)===0)+1
+    const on=S.pick.includes(r.p.id)
+    const row=el('div',{className:'brow'+(pos===1?' win':'')})
+    row.innerHTML='<div class="bhead"><span class="rank">'+pos+'</span><strong>'+r.p.name+'</strong><small>'+r.p.tags.slice(0,2).join(' · ')+(S.shift?' · '+r.a+'~'+r.b+'시':'')+'</small><label class="pick"><input type="checkbox"'+(on?' checked':'')+(!on&&S.pick.length>=3?' disabled':'')+'> 비교</label></div>'+cellsHtml(r,r.a,r.b,pos===1)
+    row.querySelector('input').onchange=()=>{S.pick=on?S.pick.filter(x=>x!==r.p.id):[...S.pick,r.p.id];draw()}
+    board.append(row)
+  }
+  out.append(board)
+  out.append(legend())
+}
+
+function legend(){
+  const f=el('div')
+  f.append(el('div',{className:'legend'},LV.map((l,i)=>'<span><i class="l'+i+'" style="background:var(--lv'+i+')"></i>'+l+'</span>').join('')))
+  f.append(el('p',{className:'basis'},(S.mode==='saved'?'서울시 광화문·덕수궁 전망 · 인구 기준 2026.12.12 16:00 · 조회 16:32. 이후 실제 혼잡도가 아니에요.':'가상 데이터예요. 실제 서울의 혼잡도가 아니에요.')+' 정각 기준 구역 전망이라 매장 대기나 좌석은 알 수 없어요. 떠나는 정각까지 비교해요. 출처 <a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울특별시 열린데이터광장</a>'))
+  return f
+}
+
+function drawDock(explore){
+  const d=$('dock'),act=$('act'),sum=$('sum');$('fb').replaceChildren()
+  if(explore){
+    d.hidden=!S.pick.length
+    sum.textContent=S.pick.map(i=>by(i).name).join(' · ')
+    act.textContent=S.pick.length===1?'시간 비교':S.pick.length+'곳 비교'
+    act.onclick=()=>{S.ids=[...S.pick];S.pick=[];S.shift=S.ids.length===1;S.notes=[];draw();scrollTo({top:0,behavior:'smooth'})}
+  }else{
+    d.hidden=!S.result
+    if(!S.result)return
+    const r=S.result
+    sum.textContent=r.a+'시 '+r.p.name
+    act.textContent=S.copied?'복사했어요':'약속 문구 복사'
+    act.onclick=async()=>{
+      const msg='오늘 '+r.a+'시에 '+r.p.name+'에서 만나자. '+r.b+'시까지 정각별 전망은 '+r.v.map(x=>LV[x]).join(' → ')+'이야. ('+(S.mode==='saved'?'서울시 2026.12.12 16:00 기준 전망':'널널 가상 데이터')+')'
+      try{await navigator.clipboard.writeText(msg);S.copied=true;drawDock(false);setTimeout(()=>{S.copied=false;drawDock(false)},2000)}
+      catch{$('fb').replaceChildren(el('div',{className:'fallback',textContent:msg}))}
+    }
+  }
+}
+
+function draw(){
+  const M=MODES[S.mode]
+  $('modeBtn').innerHTML='<b>'+(S.mode==='syn'?'가상 체험':'저장된 전망')+'</b>'+(S.mode==='saved'?'16:00 기준':'20곳')
+  $('strip').textContent=S.mode==='syn'?'가상 데이터로 보는 체험판이에요':'2026년 12월 12일에 저장한 서울시 전망이에요'
+  $('ask').hidden=S.mode==='saved'
+  const ex=$('ex');ex.replaceChildren()
+  for(const t of EX[S.mode]){const b=el('button',{type:'button',textContent:t});b.onclick=()=>{$('q').value=t;parse(t)};ex.append(b)}
+  drawParsed()
+  const out=$('out');out.replaceChildren();S.result=null
+  const explore=!S.ids.length&&S.mode==='syn'
+  if(S.confirm.length&&!S.ids.length){out.append(el('div',{className:'empty',textContent:'위에서 장소를 확인하면 결과가 나와요.'}));$('dock').hidden=true;return}
+  explore?drawExplore(out):drawCompare(out)
+  drawDock(explore)
+}
+
+$('ask').onsubmit=e=>{e.preventDefault();parse($('q').value)}
+$('home').onclick=()=>reset('syn')
+$('modeBtn').onclick=()=>{
+  for(const b of document.querySelectorAll('.sheet .opt'))b.setAttribute('aria-pressed',b.dataset.m===S.mode)
+  $('sheet').hidden=false
+}
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true}
+for(const b of document.querySelectorAll('.sheet .opt'))b.onclick=()=>{$('sheet').hidden=true;reset(b.dataset.m)}
+const qp=new URLSearchParams(location.search)
+reset(qp.get('mode')==='saved'?'saved':'syn')
+if(qp.get('q'))parse($('q').value=qp.get('q'))
+</script>
+</body>
+</html>

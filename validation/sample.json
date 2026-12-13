@@ -1,0 +1,89 @@
+{
+  "mode": "sample",
+  "started": "2026-12-12T07:32:44.523Z",
+  "rows": {
+    "POI009": {
+      "AREA_CD": "POI009",
+      "AREA_NM": "광화문·덕수궁",
+      "AREA_CONGEST_LVL": "약간 붐빔",
+      "PPLTN_TIME": "2026-12-12 16:00",
+      "REPLACE_YN": "N",
+      "FCST_YN": "Y",
+      "FCST_PPLTN": [
+        {
+          "FCST_TIME": "2026-12-12 17:00",
+          "FCST_CONGEST_LVL": "보통",
+          "FCST_PPLTN_MIN": "28000",
+          "FCST_PPLTN_MAX": "30000"
+        },
+        {
+          "FCST_TIME": "2026-12-12 18:00",
+          "FCST_CONGEST_LVL": "보통",
+          "FCST_PPLTN_MIN": "24000",
+          "FCST_PPLTN_MAX": "26000"
+        },
+        {
+          "FCST_TIME": "2026-12-12 19:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "22000",
+          "FCST_PPLTN_MAX": "24000"
+        },
+        {
+          "FCST_TIME": "2026-12-12 20:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "18000",
+          "FCST_PPLTN_MAX": "20000"
+        },
+        {
+          "FCST_TIME": "2026-12-12 21:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "16000",
+          "FCST_PPLTN_MAX": "18000"
+        },
+        {
+          "FCST_TIME": "2026-12-12 22:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "12000",
+          "FCST_PPLTN_MAX": "14000"
+        },
+        {
+          "FCST_TIME": "2026-12-12 23:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "7500",
+          "FCST_PPLTN_MAX": "8000"
+        },
+        {
+          "FCST_TIME": "2026-12-13 00:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "5500",
+          "FCST_PPLTN_MAX": "6000"
+        },
+        {
+          "FCST_TIME": "2026-12-13 01:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "4000",
+          "FCST_PPLTN_MAX": "4500"
+        },
+        {
+          "FCST_TIME": "2026-12-13 02:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "3500",
+          "FCST_PPLTN_MAX": "4000"
+        },
+        {
+          "FCST_TIME": "2026-12-13 03:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "3000",
+          "FCST_PPLTN_MAX": "3500"
+        },
+        {
+          "FCST_TIME": "2026-12-13 04:00",
+          "FCST_CONGEST_LVL": "여유",
+          "FCST_PPLTN_MIN": "3000",
+          "FCST_PPLTN_MAX": "3500"
+        }
+      ]
+    }
+  },
+  "ended": "2026-12-12T07:32:44.719Z"
+}

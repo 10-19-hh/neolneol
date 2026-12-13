@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>널널 · 서울 나들이 혼잡도 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#163734;font:16px/1.52 "Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.025em}
+main,header{max-width:1020px;margin:auto;padding:0 24px}
+header,.flex,.title,.bar,form,.brand,.choice,.row,.spot{display:flex;align-items:center;gap:10px}
+header,.title,.bar{justify-content:space-between}
+header{height:74px}.brand{font-size:25px;font-weight:900;letter-spacing:-2px;gap:7px}.brand svg{width:34px}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border:0;background:none;min-width:0}
+button{padding:0}button:hover,select:hover{filter:brightness(.92)}:focus-visible{outline:3px solid #ef943e;outline-offset:3px}
+#source{font-size:14px;border:1px solid #d2ded8;border-radius:22px;padding:8px 12px;background:#fff}
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#103f3d,#1a5551);border-radius:26px;padding:32px;color:white}
+.art{position:absolute;right:0;bottom:0;height:100%;width:56%}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.1vw,38px);line-height:1.3;letter-spacing:-.055em;margin:7px 0 18px}
+.front{position:relative}.over{font-weight:700;color:#c0ebd7;font-size:14px}
+form{padding:7px 8px 7px 17px;border-radius:16px;background:white;max-width:690px;color:#153f38}
+input{flex:1;cursor:text;padding:9px 0;font-size:17px}input::placeholder{color:#697f79}
+form button,.primary{display:flex;align-items:center;gap:6px;justify-content:center;background:#10745c;color:white;font-weight:700;border-radius:11px;min-height:44px;padding:0 18px}
+.examples{margin-top:14px;flex-wrap:wrap;gap:7px}.examples button{font-size:14px;background:#103832c9;border:1px solid #ffffff52;border-radius:40px;padding:7px 13px}
+.bar{margin:24px 0 13px;flex-wrap:wrap}.choice{gap:6px;flex-wrap:wrap}
+.choice button,.soft,.manual{font-size:14px;font-weight:600;min-height:39px;padding:7px 14px;background:white;border:1px solid #d9e2dc;border-radius:24px}
+.choice button[aria-pressed=true],.soft[aria-pressed=true]{color:white;background:#125446;border-color:#125446}
+.time{background:white;border:1px solid #d9e2dc;border-radius:12px;padding:6px 12px;gap:6px;font-size:15px;font-weight:600}.time select{min-height:29px}.time span{font-size:13px;color:#627670}
+.title{margin:25px 0 12px;flex-wrap:wrap}h2{font-size:24px;letter-spacing:-.05em}
+small,.sub,footer{color:#53706b;font-size:14px}
+#context:empty,#alerts:empty,#feature:empty{display:none}
+#context,.warn{border-radius:14px;padding:14px 17px;margin-top:14px;font-size:15px;background:#e5f1ea}
+.warn{background:#fff0d7;color:#754013}.warn p+p{margin-top:6px}.warn button,#context button{margin:4px 4px;font-weight:bold;padding:5px 9px;border:1px solid #233f3838;border-radius:9px;background:#ffffffa6}
+#feature{background:#e2f2e9;border-left:4px solid #17906b;border-radius:8px 14px 14px 8px;padding:16px 20px;margin:12px 0}
+#feature h3{font-size:21px;margin-bottom:4px}#feature p{font-size:15px}
+.row{margin:9px 0;gap:14px;background:white;border-radius:18px;padding:17px;border:1px solid #dee6df}
+.row.top{border-color:#389778;box-shadow:0 0 0 1px #389778}
+.num{width:30px;text-align:center;color:#66817a;font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums}
+.top .num{color:#0e785b}.spot{width:32%;gap:13px}.spot strong{font-size:18px;letter-spacing:-.04em}.spot small{display:block;font-size:13px}
+.thumb{width:74px;height:66px;border-radius:12px;flex-shrink:0}
+.track{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;flex:1}.point{text-align:center;flex:1;font-size:13px;color:#55706a;min-width:0}
+.point b,.dot{display:block;margin-top:4px;padding:7px 1px;border-radius:8px;font-size:14px}
+.l0{background:#d5f4e2;color:#116344}.l1{background:#e4ecfb;color:#325593}.l2{background:#ffebc8;color:#8a4c0a}.l3{background:#ffded7;color:#942d27}
+.add{font-size:14px;color:#126753;font-weight:bold;border-radius:10px;border:1px solid #ccddd5;padding:10px;min-width:76px}
+.add[aria-pressed=true]{background:#ddf5e8}.add:disabled{opacity:.48;cursor:default}
+.dock{position:sticky;bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-radius:18px;background:#103f3d;color:white;box-shadow:0 8px 32px #122f3030;gap:10px}.dock .primary{background:#c4f5d3;color:#13463e;flex-shrink:0}
+footer{margin:20px 0 38px;border-top:1px solid #d7e2dc;padding-top:16px;font-size:13px}a{color:inherit}
+[hidden]{display:none!important}.empty{padding:30px;text-align:center;background:white;border-radius:18px}
+@media(max-width:820px){.row{flex-wrap:wrap;gap:9px}.spot{width:auto;flex:1}.track{flex-basis:100%;order:4}.thumb{width:54px;height:48px}.point b{font-size:13px}.art{width:62%}}
+@media(max-width:620px){
+main,header{padding:0 14px}header{height:62px}.brand{font-size:22px}.brand svg{width:29px}
+.hero{padding:18px 14px;border-radius:20px}.art{height:140px;top:-8px;width:50%;opacity:.7}
+h1{max-width:76%;font-size:26px;margin:6px 0 14px}form{padding:5px 5px 5px 10px;gap:4px}form button{padding:0 11px}form svg{display:none}
+input{font-size:16px}.examples{gap:5px;margin-top:10px}.examples button{font-size:12px;padding:6px 8px}
+.bar{margin:15px 0}.choice{gap:5px}.choice button,.soft{font-size:13px;padding:6px 10px;min-height:36px}.title{margin:18px 0 10px;gap:4px}h2{font-size:21px}.time{width:100%;justify-content:space-between}#source{font-size:12px;max-width:72%}
+.row{padding:13px 10px}.num{width:19px;font-size:16px}.spot{gap:7px}.spot strong{font-size:16px}.spot small{font-size:12px}.add{font-size:13px;min-width:61px;padding:9px 6px}.thumb{width:43px;height:43px}
+.sub,small{font-size:13px}.dock{font-size:13px}.dock .primary{padding:0 10px}.point b{letter-spacing:-.06em}#feature{padding:13px}#feature h3{font-size:19px}
+}
+</style>
+<header><button class="brand" id="home" aria-label="널널 처음으로"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#125d4f"/><path d="M6 12q5 -5 10 0t10 0M6 20q5 -5 10 0t10 0" stroke="#bcf7ca" stroke-width="3" fill="none" stroke-linecap="round"/></svg>널널</button>
+<select id="source" aria-label="데이터 선택"><option>서울 20곳 · 가상 체험</option><option>광화문·덕수궁 · 저장된 전망</option></select></header>
+<main>
+<div class="hero">
+<svg class="art" viewBox="0 0 540 255" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" x2="1" y2=".4"><stop stop-color="#164c49"/><stop offset=".63" stop-color="#71a899"/><stop offset="1" stop-color="#ffbc86"/></linearGradient><linearGradient id="fade"><stop stop-color="#154947"/><stop offset="1" stop-color="#154947" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H540V255H0z"/><circle cx="444" cy="89" r="48" fill="#ffe4a4"/>
+<path d="M240 142Q315 44 373 108T540 83V190H240" fill="#62877e"/><path fill="#2b6663" d="M150 165Q244 45 348 120T540 113V187H150"/>
+<g fill="#154747"><path d="M344 116l3-52h5l3 52M340 66h19V55h-19zM348 55V22h3v33M344 47h11v3h-11z"/>
+<path d="M0 169L260 142h22v-11h23v24h12v-34h27v27h17v-12h13v12h13v-30h20v29h10v-20h23v20h9v-35h13v36h16v-23h25v15h12v-39h25v99H0"/></g>
+<path fill="#51948b" d="M0 166H540V255H0z"/><path fill="#ffd493" d="M420 170h48l-29 5 38 2-67 4 28-6zm-12 21h58l-42 5zm15 15h46l-37 4z"/>
+<path fill="none" stroke="#143f40" stroke-width="5" d="M230 180L540 198M344 159v57m136-55v64"/><path stroke="#143f40" stroke-width="2" fill="none" d="M280 183l64-24q65 67 136 2l66 37"/>
+<path fill="#113e3b" d="M0 178Q169 150 298 220T540 219V260H0z"/><path fill="url(#fade)" d="M0 0H320V255H0z"/>
+</svg>
+<div class="front"><div class="over" id="eyebrow"></div>
+<h1 id="heroTitle">오늘, 서울 어디가 덜 붐빌까?</h1>
+<form id="search"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="m14 14 6 6"/></svg>
+<input id="q" maxlength="150" autocomplete="off" aria-label="방문 장소와 시간, 하고 싶은 일" placeholder="한강에서 16~19시 노을 보기"><button>찾기 ↗</button></form>
+<div class="examples flex" id="examples"></div></div></div>
+<div id="alerts" role="status"></div><div id="context"></div>
+<div class="bar"><div class="choice" id="tags" aria-label="방문 목적"></div>
+<div class="time"><span>도착</span><select id="from" aria-label="도착 시각"></select>→<span>떠날 때</span><select id="to" aria-label="떠날 시각"></select></div></div>
+<div id="results" aria-live="polite"></div>
+<div class="dock" id="dock" hidden><span id="picked"></span><button class="primary" id="compare">비교하기</button></div>
+<footer id="foot"></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names={
+  "POI001": "강남 MICE 관광특구",
+  "POI002": "동대문 관광특구",
+  "POI003": "명동 관광특구",
+  "POI004": "이태원 관광특구",
+  "POI005": "잠실 관광특구",
+  "POI006": "종로·청계 관광특구",
+  "POI007": "홍대 관광특구",
+  "POI008": "경복궁",
+  "POI010": "보신각",
+  "POI011": "서울 암사동 유적",
+  "POI012": "창덕궁·종묘",
+  "POI013": "가산디지털단지역",
+  "POI014": "강남역",
+  "POI015": "건대입구역",
+  "POI016": "고덕역",
+  "POI017": "고속터미널역",
+  "POI018": "교대역",
+  "POI019": "구로디지털단지역",
+  "POI020": "구로역",
+  "POI021": "군자역",
+  "POI023": "대림역",
+  "POI024": "동대문역",
+  "POI025": "뚝섬역",
+  "POI026": "미아사거리역",
+  "POI027": "발산역",
+  "POI029": "사당역",
+  "POI030": "삼각지역",
+  "POI031": "서울대입구역",
+  "POI032": "서울식물원·마곡나루역",
+  "POI033": "서울역",
+  "POI034": "선릉역",
+  "POI035": "성신여대입구역",
+  "POI036": "수유역",
+  "POI037": "신논현역·논현역",
+  "POI038": "신도림역",
+  "POI039": "신림역",
+  "POI040": "신촌·이대역",
+  "POI041": "양재역",
+  "POI042": "역삼역",
+  "POI043": "연신내역",
+  "POI044": "오목교역·목동운동장",
+  "POI045": "왕십리역",
+  "POI046": "용산역",
+  "POI047": "이태원역",
+  "POI048": "장지역",
+  "POI049": "장한평역",
+  "POI050": "천호역",
+  "POI051": "총신대입구(이수)역",
+  "POI052": "충정로역",
+  "POI053": "합정역",
+  "POI054": "혜화역",
+  "POI055": "홍대입구역(2호선)",
+  "POI056": "회기역",
+  "POI058": "가락시장",
+  "POI059": "가로수길",
+  "POI072": "여의도",
+  "POI060": "광장(전통)시장",
+  "POI061": "김포공항",
+  "POI063": "노량진",
+  "POI064": "덕수궁길·정동길",
+  "POI090": "난지한강공원",
+  "POI091": "남산공원",
+  "POI066": "북촌한옥마을",
+  "POI067": "서촌",
+  "POI068": "성수카페거리",
+  "POI070": "쌍문역",
+  "POI071": "압구정로데오거리",
+  "POI073": "연남동",
+  "POI074": "영등포 타임스퀘어",
+  "POI076": "용리단길",
+  "POI077": "이태원 앤틱가구거리",
+  "POI078": "인사동",
+  "POI079": "창동 신경제 중심지",
+  "POI080": "청담동 명품거리",
+  "POI081": "청량리 제기동 일대 전통시장",
+  "POI082": "해방촌·경리단길",
+  "POI083": "DDP(동대문디자인플라자)",
+  "POI084": "DMC(디지털미디어시티)",
+  "POI085": "강서한강공원",
+  "POI086": "고척돔",
+  "POI087": "광나루한강공원",
+  "POI088": "광화문광장",
+  "POI089": "국립중앙박물관·용산가족공원",
+  "POI092": "노들섬",
+  "POI093": "뚝섬한강공원",
+  "POI094": "망원한강공원",
+  "POI095": "반포한강공원",
+  "POI096": "북서울꿈의숲",
+  "POI098": "서리풀공원·몽마르뜨공원",
+  "POI100": "서울대공원",
+  "POI101": "서울숲공원",
+  "POI102": "아차산",
+  "POI112": "청계산",
+  "POI103": "양화한강공원",
+  "POI104": "어린이대공원",
+  "POI105": "여의도한강공원",
+  "POI106": "월드컵공원",
+  "POI107": "응봉산",
+  "POI108": "이촌한강공원",
+  "POI109": "잠실종합운동장",
+  "POI110": "잠실한강공원",
+  "POI111": "잠원한강공원",
+  "POI114": "북창동 먹자골목",
+  "POI115": "남대문시장",
+  "POI116": "익선동",
+  "POI127": "올림픽공원",
+  "POI117": "신정네거리역",
+  "POI118": "잠실새내역",
+  "POI119": "잠실역",
+  "POI120": "잠실롯데타워·석촌호수",
+  "POI121": "송리단길·호수단길",
+  "POI122": "신촌 스타광장",
+  "POI123": "보라매공원",
+  "POI124": "서대문독립공원",
+  "POI125": "안양천",
+  "POI128": "홍제폭포",
+  "POI129": "송현녹지광장",
+  "POI130": "시의회 앞",
+  "POI131": "숭례문",
+  "POI009": "광화문·덕수궁",
+  "POI126": "여의서로"
+}
+const record={"17": "보통", "18": "보통", "19": "여유", "20": "여유", "21": "여유", "22": "여유", "23": "여유", "0": "여유", "1": "여유", "2": "여유", "3": "여유", "4": "여유"}
+const levels = ['여유','보통','약간 붐빔','붐빔']
+
+// Lexicographic comparison, worst hour first. Keep the original sequence for the UI.
+function score(values) {
+  if (!values.length || !Array.from(values).every(n => Number.isInteger(n) && n>=0 && n<4)) return null
+  return [...values].sort((a,b)=>b-a).join('')
+}
+function compare(a,b) {
+  if (a==null || b==null) return '비교 불가'
+  if (a[0]==='3' && b[0]==='3') return '양쪽 붐빔'
+  return a===b?'동점':a<b?'A':'B'
+}
+
+const tags=['전체','산책','노을','데이트','카페','야경','한강']
+// Synthetic hourly forecasts, 14:00–22:00 KST. Never merge with the saved response.
+const raw=[
+ [101,'서울숲','산책 데이트','212210001','park'],
+ [105,'여의도','노을 산책 한강 야경','121100112','river'],
+ [95,'반포','노을 한강 야경 데이트','111011221','river'],
+ [93,'뚝섬','한강 산책 데이트','122210112','river'],
+ [94,'망원','한강 산책 노을','211001122','river'],
+ [92,'노들섬','노을 산책 데이트 야경','110001210','river'],
+ [68,'성수','카페 데이트','332110011','city'],
+ [7,'홍대','카페 데이트','111223332','city'],
+ [88,'광화문광장','노을 산책','222110001','palace'],
+ [9,'덕수궁','산책 야경','321111000','palace'],
+ [6,'종로','산책 야경','123221110','city'],
+ [8,'경복궁','산책 데이트','223211000','palace'],
+ [116,'익선','카페 데이트','322222210','palace'],
+ [73,'연남','산책 카페','121112210','park'],
+ [91,'남산','야경 노을 산책','110112321','park'],
+ [66,'북촌','산책 카페','322221100','palace'],
+ [3,'명동','데이트 야경','122333321','city'],
+ [78,'인사동','카페 산책','221211010','palace'],
+ [127,'올림픽공원','산책 데이트','111000011','park'],
+ [108,'이촌','산책 한강 노을','111010111','river']
+]
+const places=raw.map(([id,alias,t,v,kind])=>({id,name:names['POI'+String(id).padStart(3,'0')],alias,tags:t.split(' '),v:[...v].map(Number),kind}))
+const by=id=>places.find(p=>p.id===id)
+const examples=['종로3가, 광하문, 문래동 16~19시 노을','성수 vs 홍대 17~19시','한강 노을','서울숲 언제 가면 좋을까?']
+let start,end,filter,ids,choices,notice,selection,flexible
+const saved=()=>$('source').selectedIndex===1
+const hr=h=>h+ '시'
+const hours=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a)
+const clock=(a,b)=>a+'~'+b+'시'
+function updateTime(){
+ const min=saved()?17:14
+ for(const [id,a,b,value] of [['from',min,21,start],['to',start+1,22,end]]){
+  $(id).innerHTML=hours(a,b).map(h=>'<option value="'+h+'">'+hr(h)+'</option>').join('')
+  $(id).value=value
+ }
+}
+function init(){
+ start=saved()?17:16;end=19;filter=[];ids=[];choices=[];notice=[];selection=[];flexible=saved()
+ $('q').value=''
+ $('heroTitle').textContent=saved()?'광화문·덕수궁, 몇 시에 갈까?':'오늘, 서울 어디가 덜 붐빌까?'
+ $('eyebrow').textContent=saved()?'2026.12.12 토요일 · 과거 전망':'서울 나들이 체험판 · 가상 혼잡도'
+ $('search').hidden=saved();$('examples').hidden=saved()
+ $('foot').innerHTML=(saved()?'서울시 광화문·덕수궁의 과거 전망입니다. 인구 기준 2026.12.12 16:00 · 조회 16:32 (한국 시각). 실제 방문 결과와 다를 수 있어요.':'체험판은 예시 문구와 간단한 규칙으로 입력을 해석해요. 20곳의 혼잡도와 장소 태그는 가상이며 실시간 API나 Bedrock을 호출하지 않아요.')+'<br>정각별 구역 전망으로 매장 대기나 노을 관측은 알 수 없어요. <a href="https://data.seoul.go.kr/dataList/OA-21778/A/1/datasetView.do">서울특별시 열린데이터광장</a>'
+ draw()
+}
+function parse(text){
+ const q=text.trim().replace(/광하문/g,'광화문').replace(/종로\s*3\s*가/g,'종로3가')
+ if(!q){init();return}
+ ids=[];filter=[];notice=[];choices=[];selection=[];flexible=false
+ if(/광하문/.test(text))notice.push('‘광하문’을 ‘광화문’으로 이해했어요.')
+ if(/내일|모레|다음주|다음 주|분|반부터|시 반|오전/.test(q))return invalid('체험판에서는 오늘 14~22시 사이 정각만 비교해요. 아래에서 시간을 직접 골라주세요.')
+ const time=q.match(/(오후|저녁)?\s*(\d{1,2})\s*(?:시|:00)?\s*(?:부터|[~～\-–])\s*(오후|저녁)?\s*(\d{1,2})\s*(?:시|:00)?/)
+ const single=q.match(/(오후|저녁)?\s*(\d{1,2})\s*(?:시(?!간)|:00)/)
+ const stay=q.match(/(\d+)\s*시간/)
+ const norm=n=>+n>=1&&+n<12?+n+12:+n
+ if(time){start=norm(time[2]);end=norm(time[4])}
+ else {start=single?norm(single[2]):q.includes('저녁')?18:16;end=start+(stay?Number(stay[1]):2)}
+ if(/:\d[1-9]|:[1-9]\d/.test(q)||start<14||end>22||start>=end)return invalid('도착과 떠날 시각을 14~22시 사이에서 순서대로 골라주세요.')
+ if(!time&&!single)notice.push('시각을 따로 지정하지 않아 '+clock(start,end)+'로 설정했어요. 아래에서 바꿀 수 있어요.')
+ let rest=q.replace(/서울숲공원/g,'서울숲').replace(/일몰/g,'노을').replace(/종로·청계 관광특구/g,'종로').replace(/성수카페거리/g,'성수').replace(/여의도한강공원/g,'여의도').replace(/반포한강공원/g,'반포').replace(/뚝섬한강공원/g,'뚝섬').replace(/망원한강공원/g,'망원').replace(/이촌한강공원/g,'이촌').replace(/광화문[·ㆍ]덕수궁/g,'덕수궁')
+ if(rest.includes('종로3가')){choices.push('jong');rest=rest.replaceAll('종로3가','')}
+ if(rest.includes('광화문')&&!rest.includes('광화문광장')){choices.push('gate');rest=rest.replaceAll('광화문','')}
+ const unsupported=Object.values(names).filter(name=>rest.includes(name)&&!places.some(p=>p.name===name))
+ if(unsupported.length)notice.push('체험판 20곳에 없는 구역은 제외했어요. '+unsupported.join(', '))
+ if(rest.includes('문래'))notice.push('문래동은 서울시 121개 구역에 없어 비교에서 제외했어요.')
+ for(const p of places)if(rest.includes(p.alias)||rest.includes(p.name)){ids.push(p.id);rest=rest.replaceAll(p.name,'').replaceAll(p.alias,'')}
+ for(const tag of tags.slice(1))if(rest.includes(tag))filter.push(tag)
+ if(/일몰/.test(q)&&!filter.includes('노을'))filter.push('노을')
+ if(/언제|몇 시|몇시/.test(q))flexible=true
+ if(ids.length+choices.length>3)return invalid('지정한 장소는 한 번에 세 곳까지 비교할 수 있어요.')
+ if(!ids.length&&!choices.length&&(!filter.length&&!/추천|핫플|어디/.test(q)||q.includes('문래')))return invalid('비교할 장소를 찾지 못했어요. 예시 문구를 누르거나 목적을 선택해 보세요.')
+ if(!ids.length&&!choices.length)notice.push('특정 장소를 지정하지 않은 검색으로 처리했어요. 아래 조건을 확인해 주세요.')
+ draw()
+}
+let blocked=false
+function invalid(message){blocked=true;notice.push(message);start=16;end=19;ids=[];choices=[];filter=[];draw()}
+function search(q){blocked=false;$('q').value=q;parse(q)}
+$('search').onsubmit=e=>{e.preventDefault();search($('q').value)}
+for(const t of examples){const b=document.createElement('button');b.textContent=t;b.onclick=()=>search(t);$('examples').append(b)}
+$('source').onchange=()=>{blocked=false;init()}
+$('home').onclick=()=>{$('source').selectedIndex=0;blocked=false;init()}
+$('from').onchange=()=>{start=+$('from').value;end=Math.min(22,Math.max(end,start+1));changeTime()}
+$('to').onchange=()=>{end=+$('to').value;changeTime()}
+function changeTime(){if(blocked){blocked=false;notice=[]}notice=notice.filter(n=>!n.startsWith('시각을'));draw()}
+function thumb(k){
+ const colors={park:['#b8dfcf','#36876b'],city:['#ffc5af','#865c77'],river:['#ffcf94','#398181'],palace:['#f3d4ac','#975d45']}
+ const [bg,fg]=colors[k]
+ const shape={park:'<circle cx="17" cy="34" r="13"/><circle cx="42" cy="30" r="18"/><circle cx="66" cy="37" r="14"/><path d="M0 45h80v25H0z"/>',river:'<path d="M0 40h80v30H0z"/><path d="M0 37L80 42M15 30v20M60 30v20M15 30q20 21 45 0" stroke="#21545a" fill="none" stroke-width="2"/>',city:'<path d="M0 40h9V20h14v27h5V33h14v12h5V24h15v12h13v34H0z"/><path d="M16 26v11m39-7v8" stroke="#fff2b5" stroke-width="4"/>',palace:'<path d="M0 55h80v15H0zM7 38Q22 38 37 20Q52 38 70 38L63 43H12ZM16 41h43v15H16z"/><path d="M25 45v10m13-10v10m12-10v10" stroke="#ffcf94" stroke-width="4"/>'}
+ return '<svg class="thumb" aria-hidden="true" viewBox="0 0 74 66" preserveAspectRatio="xMidYMid slice"><rect width="74" height="66" fill="'+bg+'"/><circle fill="#fff3c5" cx="52" cy="18" r="10"/><g fill="'+fg+'">'+shape[k]+'</g><path d="M0 67Q38 48 74 56V70H0" fill="#123f42" opacity=".32"/></svg>'
+}
+function button(label,fn,cls='soft'){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;return b
+}
+function draw(){
+ updateTime()
+ const alerts=$('alerts'),ctx=$('context'),out=$('results')
+ alerts.replaceChildren();alerts.className=notice.length||choices.length?'warn':''
+ for(const n of notice){const p=document.createElement('p');p.textContent=n;alerts.append(p)}
+ for(const c of choices){
+  const p=document.createElement('p')
+  p.textContent=c==='gate'?'광화문은 어디를 뜻하나요? ':'종로3가는 직접 제공되지 않아요. 인근 구역을 대신 볼까요? '
+  for(const id of c==='gate'?[88,9]:[6,0]){
+   p.append(button(id?by(id).name:'제외',()=>{
+    choices=choices.filter(x=>x!==c)
+    if(id&&!ids.includes(id))ids.push(id)
+    if(id===6)notice.push('종로·청계 관광특구는 종로3가 주변의 넓은 구역이에요.')
+    if(!choices.length&&!ids.length)blocked=true
+    draw()
+   },''))
+  }
+  alerts.append(p)
+ }
+ ctx.replaceChildren()
+ if(!saved()&&(ids.length||choices.length||filter.length||blocked||flexible)){
+  ctx.append('검색 조건 · '+(ids.map(i=>by(i).name).join(' / ')|| (choices.length?'장소 확인 중':'전체 장소'))+' · '+clock(start,end)+(filter.length?' · '+filter.join(' + '):'')+' ')
+  ctx.append(button('초기화',()=>{blocked=false;init()},''))
+ }
+ $('tags').replaceChildren()
+ if(!saved())for(const t of tags){
+  let b=button(t,()=>{filter=t==='전체'?[]:[t];if(blocked){notice=[];blocked=false}selection=[];draw()},'')
+  b.setAttribute('aria-pressed',t==='전체'?!filter.length:filter.includes(t));$('tags').append(b)
+ }
+ if(!choices.length&&!blocked){
+  const b=button(flexible?'선택한 시간만 보기':'한 시간 늦게도 비교',()=>{flexible=!flexible;selection=[];draw()})
+  b.disabled=end>=22&&!flexible
+  if(end<22)$('tags').append(b)
+ }
+ $('dock').hidden=true
+ if(choices.length||blocked){out.innerHTML='<div class="empty">'+(blocked?'다른 검색어나 방문 목적을 선택해 주세요.':'위에서 장소를 확인하면 비교 결과가 나타나요.')+'</div>';return}
+ const explore=!ids.length&&!saved()
+ const matches=p=>filter.every(t=>p.tags.includes(t))
+ const pool=saved()?[by(9)]:explore?places.filter(matches):ids.map(by)
+ const rows=[]
+ const shift=flexible&&end<22
+ for(const p of pool)for(const delta of shift?[0,1]:[0]){
+  const a=start+delta,b=end+delta
+  const v=hours(a,b).map(h=>saved()?levels.indexOf(record[h]):p.v[h-14])
+  const key=score(v)
+  if(key!==null)rows.push({p,a,b,v,key})
+ }
+ rows.sort((x,y)=>x.key.localeCompare(y.key)||x.p.name.localeCompare(y.p.name,'ko'))
+ const ranked=explore?rows.filter((r,i)=>rows.findIndex(x=>x.p.id===r.p.id)===i):rows
+ const first=ranked[0]
+ if(!first){out.innerHTML='<div class="empty">모든 조건에 맞는 장소가 없어요. 목적을 하나만 골라보세요.</div>';return}
+ const tied=ranked.filter(r=>r.key===first.key).length
+ const bad=first.key[0]==='3'
+ const visible=ranked.slice(0,explore?10:ranked.length)
+ const title=explore?(filter.length?filter.join(' · ')+' 추천 순위':'덜 붐비는 핫플 TOP 10'):saved()?'광화문·덕수궁 시간 비교':pool.length===1?'방문 시간 살펴보기':'장소별 혼잡도 비교'
+ const note=explore?'조건에 맞는 '+pool.length+'곳 중 '+visible.length+'곳 · 같은 등급은 공동 순위':'도착부터 떠날 때까지 · '+(end-start)+'시간 방문'
+ out.innerHTML='<div class="title"><h2>'+title+'</h2><div class="sub">'+note+'</div></div>'
+ if(!explore||bad||shift){
+  const next=ranked[1]
+  let lead=(ranked.length===1?'선택한 일정':bad?'모두 붐빔 포함':tied>1?'공동 후보 '+tied+'개':'혼잡도 기준 추천')+' · '+first.p.name+' '+clock(first.a,first.b)
+  let why='정각별 전망은 '+first.v.map(n=>levels[n]).join(' → ')+' 순서예요.'
+  if(bad)why='모든 일정에 붐비는 시각이 있어요. 다른 시간을 골라 보세요.'
+  else if(tied>1){lead='가장 덜 붐비는 일정이 '+tied+'개예요';why='혼잡 등급 구성이 같아요. 이동하기 편한 곳이나 시간을 골라 보세요.'}
+  else if(next){
+   const i=Array.from(first.key).findIndex((x,i)=>x!==next.key[i])
+   why=i===0?'가장 붐빌 때도 ‘'+levels[first.key[0]]+'’이에요. '+next.p.name+' '+clock(next.a,next.b)+'에는 ‘'+levels[next.key[0]]+'’까지 올라가요.':'가장 붐비는 시각은 둘 다 ‘'+levels[first.key[0]]+'’이지만, 다음으로 차이 나는 등급은 ‘'+levels[first.key[i]]+'’와 ‘'+levels[next.key[i]]+'’예요.'
+   if(saved()&&first.a===18&&start===17)why='두 일정 모두 도착할 때는 보통이에요. 18시에 도착하면 한 시간 뒤인 19시부터 여유로워져요.'
+  }
+  out.innerHTML+='<div id="feature"><h3>'+lead+'</h3><p>'+why+'</p></div>'
+ }
+ if(filter.length&&!explore)out.innerHTML+='<p class="sub">지정한 장소는 모두 비교하고, 원하는 활동과 일치하는지 따로 표시해요.</p>'
+ if(filter.includes('노을'))out.innerHTML+='<p class="sub">노을은 장소의 특징이에요. 실제 일몰 시각과 날씨는 반영하지 않았어요.</p>'
+ if(shift&&explore)out.innerHTML+='<p class="sub">각 장소에서 '+clock(start,end)+'와 '+clock(start+1,end+1)+' 중 더 한적한 구간을 표시해요. 동점이면 이른 시각을 표시해요.</p>'
+ for(const r of visible){
+  const row=document.createElement('div'),p=r.p
+  const pos=ranked.findIndex(x=>x.key===r.key)+1
+  row.className='row'+(pos===1&&!bad?' top':'')
+  const label=!explore&&filter.length?(matches(p)?'활동 일치':'일부 조건 미확인'):p.tags.slice(0,2).join(' · ')
+  const info=(shift||!explore?clock(r.a,r.b)+' · ':'')+label
+  row.innerHTML=(explore?'<div class="num">'+pos+'</div>':'')+'<div class="spot">'+thumb(p.kind)+'<div><strong>'+p.name+'</strong><small>'+info+'</small></div></div><div class="track">'+r.v.map((n,i)=>'<div class="point"><span>'+hr(r.a+i)+'</span><b class="l'+n+'">'+levels[n]+'</b></div>').join('')+'</div>'
+  row.querySelector('.track').style.setProperty('--n',r.v.length>5?Math.ceil(r.v.length/2):r.v.length)
+  if(explore){
+   const added=selection.includes(p.id)
+   const btn=button(added?'✓ 선택':'＋ 비교',()=>{selection=added?selection.filter(i=>i!==p.id):[...selection,p.id];draw()},'add')
+   btn.disabled=!added&&selection.length>=3;btn.setAttribute('aria-pressed',added);btn.setAttribute('aria-label',p.name+' 비교 선택')
+   row.append(btn)
+  }
+  out.append(row)
+ }
+ if(explore&&selection.length){
+  $('dock').hidden=false;$('picked').textContent=selection.map(id=>by(id).name).join(' · ')
+  $('compare').textContent=selection.length===1?'시간 비교':selection.length+'곳 비교'
+ }
+ const detail=document.createElement('p')
+ detail.className='sub';detail.textContent='가장 붐비는 정각부터 차례로 비교해요. 귀가 시각도 포함해요.'+(explore?' 방문자 수 기준 인기 순위는 아니에요.':'')
+ out.append(detail)
+}
+$('compare').onclick=()=>{ids=[...selection];selection=[];if(ids.length===1&&end<22)flexible=true;draw();$('context').scrollIntoView({block:'center'})}
+init()
+</script>
+</html>
