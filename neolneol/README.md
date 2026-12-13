@@ -7,7 +7,7 @@
 - **공유 링크** `/c?m&p&s&e&pick&src`: 받은 사람도 같은 표. 실시간은 열 때 다시 계산하고 바뀐 점을 알린다.
 - 자연어 해석(Amazon Bedrock Claude Haiku 4.5, Converse API, 실패 시 규칙 해석), 장소·시간 비교, 핫플 순위, 약속 문구 복사.
 
-**배포 주소**: https://32-200-116-162.sslip.io (2026-12-13 배포, 커밋 `7d8c1d3`) · 배포 절차·실제 배포 기록은 [`deploy/README-deploy.md`](deploy/README-deploy.md)
+**배포 주소**: https://32-200-116-162.sslip.io (2026-12-13 배포, 운영 커밋 `b0552c965825b1267671e226ef28a9b65467ec84`) · 배포 절차·실제 배포 기록은 [`deploy/README-deploy.md`](deploy/README-deploy.md)
 
 ```
 휴대폰/PC ──HTTPS──▶ Caddy 2.10.2 (Let's Encrypt) ──127.0.0.1:3030──▶ Node 24 + Express (web/dist 서빙)
@@ -79,11 +79,12 @@ pnpm e2e                     # Playwright, 375px, 설치된 Chrome 사용
   - **EC2 앱 경로 실제 호출 성공**(2026-12-13): probe 2/2, 1169ms·1136ms, `stopReason: tool_use`, `via: model`, 호출당 입력 1564·출력 194 토큰. 바깥 smoke test에서 모델 해석 1904ms.
   - 모의 응답 테스트: 요청 형식, 잘림(`max_tokens`), 형식 오류, 시간 초과, 하루 상한(서울 자정 경계).
   - 기록: 처음에는 서울 리전 + Haiku 5.5(Mantle, 이후 Runtime 전역 프로필)를 가정했으나, 교육 계정이 리전을 us-east-1로 고정하고 Haiku 4.5 호출이 검증돼 이 설정으로 확정했다.
-- **실제 배포**(2026-12-13): https://32-200-116-162.sslip.io, Let's Encrypt 인증서(만료 2027-03-13), `neolneol`·`caddy` active·enabled, Express 127.0.0.1:3030 바인딩. 바깥 smoke test 14항목 통과·경고 0·실패 0(당시 스크립트 기준. 이후 숨김 경로 점검을 더해 15항목).
+- **최종 운영 검증**(2026-12-13, 커밋 `b0552c9`, GitHub `main`과 EC2 코드 일치): 설치·프로덕션 빌드 성공, `neolneol`·`caddy` active. 서울시 API 정상(대표 장소 캐시 20/20, 구역 121곳). 메인 200, HTTP→HTTPS 308, 인증서 정상. smoke test EC2·Mac 외부 모두 15항목 통과·경고 0·실패 0. 실제 모델 해석 EC2 1184ms·Mac 외부 1905ms(각 1회). 민감·미등록 경로 9곳 404·노출 없음, 좌표 요청 400, 공유 링크·미리보기와 실제 혼잡도 비교 정상.
+- **최초 배포 기록**(2026-12-13, 커밋 `7d8c1d3`): Let's Encrypt 인증서(만료 2027-03-13), `neolneol`·`caddy` active·enabled, Express 127.0.0.1:3030 바인딩. 바깥 smoke test 14항목 통과·경고 0·실패 0(당시 스크립트).
 - **배포 리허설**(로컬): 깨끗한 복사본 → `pnpm install --frozen-lockfile` → 빌드 → systemd와 같은 실행 명령 → Caddy 뒤 smoke test. Caddy 로그에 쿼리 문자열 없음, 로그에 키 없음.
 - **근처 대안 후보 수**(2km, 태그 겹침): 대표 20곳 중 5곳(뚝섬·망원·반포·여의도한강공원, 올림픽공원)이 0곳. 절반 미만이라 PRD §10에 따라 반경 2km 유지(`NEARBY_RADIUS_KM`).
 - **이동 시간**: 추정값은 `scripts/travel-check.md`에 채움. 지도 앱 비교는 **미실시**. 평균 오차가 ±15분을 넘으면 `RANGES`에서 30을 뺀다.
-- **미확인**: 탄력적 IP 연결 여부(없으면 인스턴스 재시작 때 IP·주소가 바뀜), 실제 휴대폰(iOS Safari·Android Chrome) 위치 권한·공유 확인 → `deploy/README-deploy.md` 2-14.
+- **미확인**: 실제 휴대폰(iOS Safari·Android Chrome) 위치 권한 허용·거부와 공유 테스트(`deploy/README-deploy.md` 2-14), 탄력적 IP 연결 여부(없으면 인스턴스 재시작 때 IP·주소가 바뀜), 지도 앱 기준 이동 시간 비교(위 ‘이동 시간’).
 
 ## 범위에서 뺀 것과 이유
 - 실제 일몰·날씨, 지도, 정확한 길찾기, 즐겨찾기, 알림: PRD 후속 기능.

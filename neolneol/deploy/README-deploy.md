@@ -21,6 +21,7 @@ EC2 한 대에 Node 프로세스 하나와 Caddy(HTTPS)를 띄운다. S3·RDS·R
 | 런타임 | Node.js 24 LTS, 앱 포트 3030(내부), Caddy, systemd |
 | 코드 | `https://github.com/10-19-hh/neolneol` `main` |
 | 배포 주소 | **https://32-200-116-162.sslip.io** (Let's Encrypt, 만료 2027-03-13, Caddy 자동 갱신) |
+| 운영 제품 커밋 | `b0552c965825b1267671e226ef28a9b65467ec84` (2026-12-13 재배포, GitHub `main`과 일치) |
 
 **서버 리전이 미국이어도 서비스 대상은 서울이다.** 서울시 데이터, 장소, 혼잡도 전망, 하루 호출 상한의 날짜 경계는 모두 서버 시간대와 상관없이 서울 시각(UTC+9 고정 계산)을 쓴다. 테스트를 `TZ=America/New_York`, `UTC`, `Asia/Seoul`에서 각각 돌려 확인했다.
 
@@ -211,7 +212,28 @@ sudo git -C /opt/neolneol-src checkout main          # 다음 갱신 전에 main
 ```
 `/.cache`·`/.local`(서비스 사용자의 corepack·pnpm 저장소)는 지우지 않는다. 서비스 유닛이 바뀐 커밋이면 `sudo cp /opt/neolneol/deploy/neolneol.service /etc/systemd/system/ && sudo systemctl daemon-reload` 후 재시작한다.
 
-## 4. 실제 배포 기록 (2026-12-13, 커밋 `7d8c1d3`)
+## 4. 최종 운영 검증 (2026-12-13, 커밋 `b0552c9`)
+3절 재배포 절차로 `b0552c965825b1267671e226ef28a9b65467ec84`를 올린 뒤 확인한 결과다. 시간·응답 속도는 측정 시점의 값이다.
+
+| 항목 | 결과 |
+|---|---|
+| 운영 제품 커밋 | `b0552c965825b1267671e226ef28a9b65467ec84` (GitHub `main`과 EC2 배포 코드 일치 확인) |
+| 설치·빌드 | 의존성 설치(`--frozen-lockfile`)와 프로덕션 빌드 성공 |
+| 서비스 | `neolneol`·`caddy` systemd 서비스 모두 active |
+| HTTPS | 메인 페이지 HTTP 200, HTTP → HTTPS 전환 308, Let's Encrypt 인증서 정상(만료 2027-03-13) |
+| 서울시 API | 정상, 대표 장소 캐시 20/20, 지원 구역 121곳, 실제 혼잡도 비교 정상 |
+| Bedrock | 실제 모델 해석 성공: EC2 1184ms, Mac 외부 1905ms (각 1회 측정값) |
+| 테스트 | 단위 116/116, E2E 9/9 |
+| Smoke test | EC2: 통과 15·경고 0·실패 0 / Mac 외부: 통과 15·경고 0·실패 0 |
+| 보안 | 민감·미등록 경로 9곳 모두 404, smoke test 기준 민감 내용 노출 없음. 좌표가 포함된 요청 400 거부 |
+| 공유 링크 | 공유 링크 열기와 미리보기 제목 정상 |
+
+**미확인** (확인 전까지 완료로 표시하지 않는다)
+- 실제 휴대폰(iOS Safari·Android Chrome) 위치 권한 허용·거부와 공유 테스트
+- 탄력적 IP 연결 여부(연결하지 않았다면 인스턴스를 중지·시작할 때 IP와 주소가 바뀐다)
+- 지도 앱 기준 이동 시간 정확도 비교(`neolneol/scripts/travel-check.md`)
+
+## 5. 최초 배포 기록 (2026-12-13, 커밋 `7d8c1d3`, 과거 기록)
 아래 결과는 **그 시점의 측정값**이다. 서울시 전망과 응답 시간은 시각마다 달라진다.
 
 | 항목 | 결과 |
@@ -224,7 +246,7 @@ sudo git -C /opt/neolneol-src checkout main          # 다음 갱신 전에 main
 | 외부 smoke test | 당시 스크립트 14항목: 통과 14, 경고 0, 실패 0. 바깥에서 모델 해석 1904ms |
 | 미확인 | 탄력적 IP 연결 여부, 실제 휴대폰(iOS·Android) 위치 권한·공유 확인 |
 
-### 배포 중 발견한 문제와 해결
+### 최초 배포 중 발견한 문제와 해결 (커밋 `b0552c9`에서 수정)
 | 문제 | 원인 | 해결 |
 |---|---|---|
 | `pnpm -C /opt/neolneol install` 이 `EACCES: permission denied, open '/home/ec2-user/.corepack.env'` 로 실패 | 서비스 사용자로 바꿔도 corepack이 `-C` 처리 전에 현재 디렉터리(ec2-user 홈)를 읽음 | 서비스 사용자 셸 안에서 `cd /opt/neolneol` 후 실행(2-5, 3절). 고정한 pnpm 버전(9.15.0)은 그대로 |
