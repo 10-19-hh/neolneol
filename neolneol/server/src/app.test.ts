@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import request from 'supertest'
 import { createApp, shareTitle } from './app'
 import { DataSources } from './modes'
-import { Interpreter, type ModelClient, type ModelOutput } from './interpret'
+import { Interpreter, TOOL_NAME, type ModelClient, type ModelOutput } from './interpret'
 import { SeoulClient } from './seoul'
 
 const NOW = Date.parse('2026-12-13T07:10:00Z') // 16:10 KST
@@ -124,34 +124,34 @@ describe('입력 해석', () => {
     expect(r.body.places.map((p: any) => p.code)).toEqual(['POI068', 'POI007'])
   })
   it('모델 응답을 서버에서 다시 대조한다', async () => {
-    const client: ModelClient = { messages: { parse: vi.fn(async () => ({ stop_reason: 'end_turn', parsed_output: {
+    const client: ModelClient = { converse: vi.fn(async () => ({ stopReason: 'tool_use', output: { message: { content: [{ toolUse: { name: TOOL_NAME, input: {
       places: [{ raw: '광하문', corrected: '광화문' }, { raw: '서울숲', corrected: null }], start: 16, end: 19, stayHours: null,
       day: 'today', activities: ['노을'], intent: 'compare', ambiguities: [],
-    } as ModelOutput })) } }
+    } as ModelOutput } }] } } })) }
     const r = await request(make({ client })).post('/api/interpret').send({ text: '광하문 서울숲 4시부터 7시 노을' })
     expect(r.body.via).toBe('model')
     expect(r.body.places.map((p: any) => p.status)).toEqual(['confirm', 'ok'])
     expect(r.body.notices[0]).toBe('‘광하문’을 ‘광화문’으로 읽었어요.')
     expect([r.body.start, r.body.end]).toEqual([16, 19])
   })
-  it('모델 실패·거절·형식 오류면 규칙 해석', async () => {
-    for (const parse of [
+  it('모델 실패·잘림·형식 오류면 규칙 해석', async () => {
+    for (const converse of [
       vi.fn(async () => { throw new Error('timeout') }),
-      vi.fn(async () => ({ stop_reason: 'refusal', parsed_output: null })),
-      vi.fn(async () => ({ stop_reason: 'end_turn', parsed_output: null })),
+      vi.fn(async () => ({ stopReason: 'max_tokens', output: { message: { content: [] } } })),
+      vi.fn(async () => ({ stopReason: 'end_turn', output: { message: { content: [{ text: '?' }] } } })),
     ]) {
-      const r = await request(make({ client: { messages: { parse } } })).post('/api/interpret').send({ text: '성수 vs 홍대 17~19시' })
+      const r = await request(make({ client: { converse } })).post('/api/interpret').send({ text: '성수 vs 홍대 17~19시' })
       expect(r.body.via).toBe('rules')
     }
   })
-  it('모델 요청에 온도·프리필을 보내지 않고 150자로 자른다', async () => {
-    const parse = vi.fn(async () => ({ stop_reason: 'end_turn', parsed_output: null }))
-    await request(make({ client: { messages: { parse } } })).post('/api/interpret').send({ text: '가'.repeat(300) })
-    const body = (parse.mock.calls[0] as any)[0]
-    expect(body.temperature).toBeUndefined()
+  it('모델 요청은 150자로 자르고 Haiku 4.5에 없는 필드를 보내지 않는다', async () => {
+    const converse = vi.fn(async () => ({ stopReason: 'end_turn' }))
+    await request(make({ client: { converse } })).post('/api/interpret').send({ text: '가'.repeat(300) })
+    const body = (converse.mock.calls[0] as any)[0]
     expect(body.messages).toHaveLength(1)
-    expect(body.messages[0].content).toHaveLength(150)
-    expect(body.output_config.effort).toBe('low')
+    expect(body.messages[0].content[0].text).toHaveLength(150)
+    expect(body.output_config).toBeUndefined()
+    expect(body.inferenceConfig.temperature).toBe(0)
   })
 })
 

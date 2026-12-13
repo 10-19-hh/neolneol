@@ -1,18 +1,15 @@
-# 브라우저 위치 기능은 HTTPS에서만 동작한다. Caddy가 인증서를 자동으로 받는다.
-# neolneol.example.com 을 실제 도메인으로 바꾼다(EC2 공인 IP를 가리키는 A 레코드 필요).
+# 브라우저 위치 기능은 HTTPS에서만 동작한다. Caddy가 인증서를 자동으로 받고 갱신한다.
+# neolneol.example.com 을 실제 도메인으로 바꾼다(install-caddy.sh 가 인자로 받은 도메인으로 바꿔 준다).
+# 도메인의 A 레코드가 EC2 탄력적 IP를 가리키고 80·443이 열려 있어야 인증서가 나온다.
 neolneol.example.com {
-	encode gzip
+	encode zstd gzip
 	reverse_proxy 127.0.0.1:3030
 	log {
 		output stdout
-		# 쿼리 문자열은 남기지 않는다(공유 링크 조건 외 개인정보 없음)
+		# 쿼리 문자열은 남기지 않는다
 		format filter {
-			wrap console
-			fields {
-				request>uri query {
-					delete *
-				}
-			}
+			request>uri regexp \?.*$ ""
+			request>headers>Referer delete
 		}
 	}
 }

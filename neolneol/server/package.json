@@ -8,8 +8,7 @@
     "build": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/bedrock-sdk": "^1.0.0",
-    "@anthropic-ai/sdk": "^1.0.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
     "@neolneol/shared": "workspace:*",
     "express": "^4.21.2",
     "tsx": "^4.19.2",

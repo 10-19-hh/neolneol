@@ -70,11 +70,11 @@
 | 영역 | 사용 |
 |---|---|
 | 웹 | React 18 + TypeScript + Vite, 순수 CSS |
-| 서버 | Node 20 + Express (서울시 API 중계, 10분 캐시, 요청 병합, 요청 제한) |
+| 서버 | Node 24 LTS + Express (서울시 API 중계, 10분 캐시, 요청 병합, 요청 제한) |
 | 공통 | 추천 규칙·거리·공유 링크를 웹과 서버가 같은 코드로 사용 (`neolneol/shared`) |
-| 문장 해석 | Amazon Bedrock Claude Haiku 5.5. 실패하면 규칙 기반 해석으로 대체 |
-| 배포 | AWS EC2(서울 리전) + Caddy(HTTPS) + systemd |
-| 테스트 | Vitest 단위 테스트 90개, Playwright 브라우저 테스트 9개 |
+| 문장 해석 | Amazon Bedrock Claude Haiku 4.5 (us-east-1, Converse API). 실패하면 규칙 기반 해석으로 대체 |
+| 배포 | AWS EC2(us-east-1, 교육 계정) + Caddy(HTTPS) + systemd. 서비스 대상·시간 기준은 서울 |
+| 테스트 | Vitest 단위 테스트 107개, Playwright 브라우저 테스트 9개 |
 
 ## 실행
 

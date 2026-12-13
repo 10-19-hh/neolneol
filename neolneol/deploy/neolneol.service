@@ -1,22 +1,30 @@
 [Unit]
-Description=Neolneol (Node 20 + Express)
+Description=Neolneol (Node 24 + Express)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
 User=neolneol
-WorkingDirectory=/opt/neolneol
-# SEOUL_API_KEY, AWS_REGION, BEDROCK_MODEL_ID, PORT=3030 (권한 600, 키는 여기에만 둔다)
+Group=neolneol
+WorkingDirectory=/opt/neolneol/server
+# SEOUL_API_KEY, AWS_REGION, BEDROCK_*, PORT=3030 (root 소유·권한 600, 키는 여기에만 둔다)
 EnvironmentFile=/etc/neolneol.env
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/env pnpm --filter server start
+Environment=HOST=127.0.0.1
+# pnpm·corepack을 거치지 않고 node로 바로 띄운다(실행 중 내려받기 없음)
+ExecStart=/usr/bin/node --import tsx src/index.ts
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=800M
 
 [Install]
 WantedBy=multi-user.target

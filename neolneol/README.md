@@ -5,7 +5,9 @@
 - **지금 여기서**: 위치(또는 자치구·역)에서 직선거리로 이동 시간을 추정하고, 이동 범위 안의 대표 장소를 혼잡도 순으로. 좌표는 브라우저에서만 쓰고 서버로 보내지 않는다.
 - **붐비면 근처 대안**: 1등이 ‘약간 붐빔’ 이상이면 2km 안, 활동 태그가 겹치고 같은 구간에 엄격하게 덜 붐비는 곳 최대 2곳.
 - **공유 링크** `/c?m&p&s&e&pick&src`: 받은 사람도 같은 표. 실시간은 열 때 다시 계산하고 바뀐 점을 알린다.
-- 자연어 해석(Bedrock Claude Haiku 5.5, 실패 시 규칙 해석), 장소·시간 비교, 핫플 순위, 약속 문구 복사.
+- 자연어 해석(Amazon Bedrock Claude Haiku 4.5, Converse API, 실패 시 규칙 해석), 장소·시간 비교, 핫플 순위, 약속 문구 복사.
+
+**배포 주소**: (배포 후 기입) · 배포 절차와 점검은 [`deploy/README-deploy.md`](deploy/README-deploy.md)
 
 ## 구조
 ```
@@ -15,10 +17,11 @@ shared/   추천 규칙·거리·출발지 계획·근처 대안·공유 링크�
 server/   Express: 서울시 중계·검증·10분 캐시·요청 병합, 세 데이터 모드, Bedrock 해석, /c 미리보기, 요청 제한
 web/      React 18 + Vite, 순수 CSS(목업 토큰)
 scripts/  build-places.mjs(영역 파일 → 좌표), probe-seoul.ts, probe-bedrock.ts, travel-check.md
-deploy/   systemd, Caddy(HTTPS), 배포 절차
+deploy/   systemd, Caddy(HTTPS) 설치 스크립트, IAM 정책, 배포 뒤 점검(smoke.sh), 배포 절차
 ```
 
 ## 실행
+Node 24 LTS(`.nvmrc`, 22.12 이상이면 동작).
 ```bash
 corepack enable
 pnpm install
@@ -34,8 +37,10 @@ pnpm e2e                     # Playwright, 375px, 설치된 Chrome 사용
 | 이름 | 설명 |
 |---|---|
 | `SEOUL_API_KEY` | 서울시 실시간 인구데이터 키. 서버에서만 쓰고 로그에서 마스킹 |
-| `AWS_REGION` | 기본 `ap-northeast-2` |
-| `BEDROCK_MODEL_ID` | 기본 `anthropic.claude-haiku-5-5` |
+| `AWS_REGION` | Bedrock 리전. 기본 `us-east-1`(교육 계정 정책). 서비스 시간대(서울)와 무관 |
+| `BEDROCK_MODEL_ID` | 기본 `us.anthropic.claude-haiku-4-5-20251001-v1:0` (Haiku 4.5 미국 교차 리전 추론 프로필) |
+| `BEDROCK_TIMEOUT_MS` | 모델 응답 제한, 기본 3000 |
+| `BEDROCK_DAILY_LIMIT` | 하루(서울 날짜) 모델 호출 상한, 기본 1000. 넘으면 그날은 규칙 해석 |
 | `PORT` / `HOST` | 기본 `3030` / `127.0.0.1` (Caddy 뒤) |
 | `BEDROCK_DISABLED=1` | 모델 호출 없이 규칙 해석만 |
 | `RATE_LIMIT_SCALE` | 요청 제한 배수(기본 1 = 해석 10/분, 나머지 60/분). e2e에서만 올린다 |
@@ -59,13 +64,17 @@ pnpm e2e                     # Playwright, 375px, 설치된 Chrome 사용
 | `GET /api/health` | 서울시·Bedrock 상태, 캐시 수 |
 
 ## 검증 상태 (2026-12-13)
-- 단위 테스트 90개, e2e 9개 통과. 구현 프롬프트 §4 필수 테스트 포함.
+- 단위 테스트 107개, e2e 9개 통과(Node 24.24). 단위 테스트는 서버 시간대 `America/New_York`·`UTC`·`Asia/Seoul`에서 각각 통과. 구현 프롬프트 §4 필수 테스트 포함.
 - **구역 좌표**: `tmp/areas.zip`(서울시 121장소 영역, WGS84)에서 중심점 계산. 121개 코드 모두 일치. 목업 근사 좌표와 0.1~0.6km 차이.
 - **서울시 연동**: 정식 키로 `pnpm probe:seoul` 실행(2026-12-13 14:15 기준). 대표 20곳 모두 정각 전망 12개 제공. PRD 5쌍 20건은 단독 우세 12, 동점 8, 양쪽 붐빔·비교 불가 0 → 장소 비교 유지.
-- **Bedrock**: 모의 클라이언트로 요청 형식·재검증·대체 경로만 테스트. 실제 호출은 **미확인** → `pnpm probe:bedrock`.
+- **Bedrock** (현재 배포 설정: us-east-1, Bedrock Runtime Converse, Claude Haiku 4.5 `us.` 추론 프로필, 기존 인스턴스 역할 `SafeRole-gachon-genai-19`)
+  - EC2에서 AWS CLI `bedrock-runtime converse`로 같은 프로필 호출 성공(2026-12-13, 사용자 확인).
+  - 앱 코드(AWS SDK v3 `ConverseCommand`, 도구 강제 호출 → zod 재검사)는 모의 응답으로 요청 형식·잘림(`max_tokens`)·형식 오류·시간 초과·하루 상한(서울 자정 경계)을 테스트. **앱을 통한 실제 호출은 미확인** → EC2에서 `probe-bedrock.ts`.
+  - 기록: 처음에는 서울 리전 + Haiku 5.5(Mantle, 이후 Runtime 전역 프로필)를 가정했으나, 교육 계정이 리전을 us-east-1로 고정하고 Haiku 4.5 호출이 검증돼 이 설정으로 확정했다.
+- **배포 리허설**(로컬): 깨끗한 복사본에서 `pnpm install --frozen-lockfile` → `web` 빌드 → systemd와 같은 실행 명령 → Caddy 2.10.2(로컬 인증서) 뒤에서 `deploy/smoke.sh` 13항목 통과. Caddy 로그에 쿼리 문자열 없음, 서버·Caddy 로그에 키 없음.
 - **근처 대안 후보 수**(2km, 태그 겹침): 대표 20곳 중 5곳(뚝섬·망원·반포·여의도한강공원, 올림픽공원)이 0곳. 절반 미만이라 PRD §10에 따라 반경 2km 유지(`NEARBY_RADIUS_KM`).
 - **이동 시간**: 추정값은 `scripts/travel-check.md`에 채움. 지도 앱 비교는 **미실시**. 평균 오차가 ±15분을 넘으면 `RANGES`에서 30을 뺀다.
-- 배포(EC2·HTTPS)와 실제 휴대폰 위치 권한 확인은 **미실시** → `deploy/README-deploy.md`.
+- 실제 EC2·도메인 배포와 휴대폰 위치 권한 확인은 **미실시** → `deploy/README-deploy.md`.
 
 ## 범위에서 뺀 것과 이유
 - 실제 일몰·날씨, 지도, 정확한 길찾기, 즐겨찾기, 알림: PRD 후속 기능.
@@ -75,5 +84,7 @@ pnpm e2e                     # Playwright, 375px, 설치된 Chrome 사용
 ## 시간이 부족할 때 빼는 순서 (PRD §10)
 1. `/c` 미리보기 태그(`server/src/app.ts`의 `injectOg`) → 2. ‘모두 붐빔’ 외 근처 대안(`NEARBY_TRIGGER`를 3으로) → 3. 출발 지역의 역 목록(`origins.json`의 station) → 4. 공유 링크 전체(약속 문구만).
 
-## Haiku 4.5로 내리기 (서울 리전에서 5.5를 못 쓸 때만)
-4.5는 Mantle이 아니라 `bedrock-runtime` 경로(`AnthropicBedrock`)를 쓰고, `@anthropic-ai/bedrock-sdk`를 1.0 미만으로 고정해야 한다(새 API 버전은 4.7 미만 모델에서 거부). `server/src/interpret.ts`의 클라이언트 생성부만 바꾸고 `effort`를 빼며, 구조화 출력이 안 되면 규칙 해석으로 운영한다.
+## Bedrock 연결이 안 될 때
+1. EC2에서 `probe-bedrock.ts`(필요하면 `--all`)를 돌려 `error` 문구를 본다. 명령은 `deploy/README-deploy.md` 2-8.
+2. 권한 오류면 인스턴스 프로파일 연결(`aws sts get-caller-identity`)을 확인한다. 교육 계정에서는 역할·정책을 새로 만들거나 고치지 않는다(`deploy/iam-policy.reference.json`은 일반 계정용 참고).
+3. 끝내 안 되면 `BEDROCK_DISABLED=1`로 규칙 해석만 운영한다(데모 문장은 모두 규칙 해석으로도 동작).
